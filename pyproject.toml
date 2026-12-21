@@ -1,0 +1,27 @@
+[project]
+name = "wedex-harness"
+version = "0.1.0"
+description = "WEDex agent harness for dual-arm manipulation"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+  "anthropic>=1.0",
+  "openai>=2.0",
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "opencv-python-headless>=4.10",
+  "mujoco==3.17.0",
+  "cadquery-ocp-novtk==8.0.1.1.0",
+  "requests>=2.31",
+  "google-auth[requests]>=2.30",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "pytest-xdist>=3.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

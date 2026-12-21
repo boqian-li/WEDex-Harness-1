@@ -1,0 +1,7 @@
+{
+  "provider": "anthropic_messages",
+  "model": "claude-opus-5-5",
+  "effort": "high",
+  "max_output_tokens": 32000,
+  "timeout_s": 300
+}

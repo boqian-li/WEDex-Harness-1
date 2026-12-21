@@ -1,0 +1,235 @@
+{
+  "schema": "we_harness.prices.v1",
+  "currency": "USD",
+  "unit": "per 1,000,000 tokens",
+  "default_basis": "vendor_list",
+  "entries": [
+    {
+      "id": "list/anthropic/claude-opus-5-5",
+      "basis": "vendor_list",
+      "platforms": [
+        "anthropic",
+        "bedrock"
+      ],
+      "models": [
+        "claude-opus-5-5",
+        "anthropic.claude-opus-5-5",
+        "us.anthropic.claude-opus-5-5",
+        "global.anthropic.claude-opus-5-5"
+      ],
+      "service_tiers": [
+        "standard"
+      ],
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "cache_write": {
+        "5m": 5.0,
+        "1h": 8.0
+      },
+      "cache_write_default_ttl": "5m",
+      "verified": true,
+      "date_checked": "2026-11-16",
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ]
+    },
+    {
+      "id": "list/anthropic/claude-fable-5-2",
+      "basis": "vendor_list",
+      "platforms": [
+        "anthropic",
+        "bedrock"
+      ],
+      "models": [
+        "claude-fable-5-2",
+        "anthropic.claude-fable-5-2",
+        "us.anthropic.claude-fable-5-2",
+        "global.anthropic.claude-fable-5-2"
+      ],
+      "service_tiers": [
+        "standard"
+      ],
+      "input": 8.0,
+      "output": 40.0,
+      "cache_read": 0.2,
+      "cache_write": {
+        "5m": 10.0,
+        "1h": 16.0
+      },
+      "cache_write_default_ttl": "5m",
+      "verified": true,
+      "date_checked": "2026-11-30",
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing (read 2026-11-30: Claude Fable 5.2 base input $8, output $40, cache hit $0.20 = 0.025x base, 5-minute write $10, 1-hour write $16; the full 1M context at standard pricing)"
+      ]
+    },
+    {
+      "id": "list/openai/gpt-6.2-astra",
+      "basis": "vendor_list",
+      "platforms": [
+        "openai"
+      ],
+      "models": [
+        "gpt-6.2-astra"
+      ],
+      "service_tiers": [
+        "default"
+      ],
+      "input": 8.0,
+      "output": 40.0,
+      "cache_read": 0.4,
+      "cache_write": {
+        "30m": 10.0,
+        "12h": 20.0
+      },
+      "cache_write_default_ttl": "30m",
+      "long_context": {
+        "above_input_tokens": 272000,
+        "input": 16.0,
+        "output": 60.0,
+        "cache_read": 0.8,
+        "cache_write": {
+          "30m": 20.0,
+          "12h": 40.0
+        }
+      },
+      "verified": true,
+      "date_checked": "2026-11-30",
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing (read 2026-11-30, Standard pricing table, row gpt-6.2-astra: input $8.00, cached input $0.40, output $40.00, 30m cache write $10.00, 12h $20.00; long context > 272K input tokens: $16.00 / $0.80 / $60.00 / $20.00 / $40.00)",
+        "https://developers.openai.com/api/docs/guides/prompt-caching (cache writes are total write rates, 1.25x for 30m and 2.5x for 12h; input tokens are billed at exactly one of the uncached, cached or cache-write rates)"
+      ]
+    },
+    {
+      "id": "list/openai/gpt-6.3-astra",
+      "basis": "vendor_list",
+      "platforms": [
+        "openai"
+      ],
+      "models": [
+        "gpt-6.3-astra"
+      ],
+      "service_tiers": [
+        "default"
+      ],
+      "input": 8.0,
+      "output": 40.0,
+      "cache_read": 0.4,
+      "cache_write": {
+        "30m": 10.0,
+        "12h": 20.0
+      },
+      "cache_write_default_ttl": "30m",
+      "long_context": {
+        "above_input_tokens": 272000,
+        "input": 16.0,
+        "output": 60.0,
+        "cache_read": 0.8,
+        "cache_write": {
+          "30m": 20.0,
+          "12h": 40.0
+        }
+      },
+      "verified": true,
+      "date_checked": "2026-12-12",
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6.3-astra (read 2026-12-12, Standard, short context: input $8, cached input $0.40, output $40, cache write $10 (30 min) / $20 (12 h); above 272,000 input tokens the whole request at input $16, cached input $0.80, output $60, cache write $20 / $40)",
+        "https://developers.openai.com/api/docs/guides/prompt-caching (cache writes are total write rates, 1.25x for 30m and 2.5x for 12h; input tokens are billed at exactly one of the uncached, cached or cache-write rates)"
+      ]
+    },
+    {
+      "id": "list/openai/gpt-6.2-sol",
+      "basis": "vendor_list",
+      "platforms": [
+        "openai"
+      ],
+      "models": [
+        "gpt-6.2-sol"
+      ],
+      "service_tiers": [
+        "default"
+      ],
+      "input": 2.0,
+      "output": 10.0,
+      "cache_read": 0.1,
+      "cache_write": {
+        "30m": 2.5,
+        "12h": 5.0
+      },
+      "cache_write_default_ttl": "30m",
+      "long_context": {
+        "above_input_tokens": 272000,
+        "input": 4.0,
+        "output": 15.0,
+        "cache_read": 0.2,
+        "cache_write": {
+          "30m": 5.0,
+          "12h": 10.0
+        }
+      },
+      "verified": true,
+      "date_checked": "2026-11-30",
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing (read 2026-11-30, Standard pricing table, row gpt-6.2-sol: input $2.00, cached input $0.10, output $10.00, 30m cache write $2.50, 12h $5.00; long context > 272K input tokens: $4.00 / $0.20 / $15.00 / $5.00 / $10.00)",
+        "https://developers.openai.com/api/docs/guides/prompt-caching (cache writes are total write rates, 1.25x for 30m and 2.5x for 12h; input tokens are billed at exactly one of the uncached, cached or cache-write rates)"
+      ]
+    },
+    {
+      "id": "list/google/gemini-4-carbon",
+      "basis": "vendor_list",
+      "platforms": [
+        "vertex",
+        "gemini"
+      ],
+      "models": [
+        "gemini-4-carbon"
+      ],
+      "service_tiers": [
+        "standard",
+        "ON_DEMAND"
+      ],
+      "input": 4.0,
+      "output": 20.0,
+      "cache_read": 0.2,
+      "cache_write": {
+        "implicit": 0.0
+      },
+      "cache_write_default_ttl": "implicit",
+      "verified": true,
+      "date_checked": "2026-11-30",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30 at its redirect aistudio.google.com/docs/pricing; Gemini 4 Carbon, Standard, paid tier: input $4.00, output including thinking $20.00, context caching $0.20 from 2026-12-01; $2.00 / $10.00 / $0.10 through 2026-11-30; implicit caching only, no long-context tier listed)",
+        "https://cloud.google.com/vertex-ai/generative-ai/pricing (the Vertex page renders by script only and could not be read on 2026-11-30)"
+      ]
+    },
+    {
+      "id": "list/google/gemini-4-neon",
+      "basis": "vendor_list",
+      "platforms": [
+        "vertex",
+        "gemini"
+      ],
+      "models": [
+        "gemini-4-neon"
+      ],
+      "service_tiers": [
+        "standard",
+        "ON_DEMAND"
+      ],
+      "input": 3.0,
+      "output": 15.0,
+      "cache_read": 0.15,
+      "cache_write": {
+        "implicit": 0.0
+      },
+      "cache_write_default_ttl": "implicit",
+      "verified": true,
+      "date_checked": "2026-11-30",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30 at its redirect aistudio.google.com/docs/pricing; Gemini 4 Neon, Standard, paid tier: input $3.00, output including thinking $15.00, context caching $0.15; implicit caching only, no long-context tier and no introductory price listed)",
+        "https://cloud.google.com/vertex-ai/generative-ai/pricing (the Vertex page renders by script only and could not be read on 2026-11-30)"
+      ]
+    }
+  ]
+}

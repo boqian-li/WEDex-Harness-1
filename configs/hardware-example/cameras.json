@@ -1,0 +1,26 @@
+{
+  "ego_camera": {
+    "width": null,
+    "height": null,
+    "K": null,
+    "distortion": null,
+    "T_world_optical": null,
+    "fps": null
+  },
+  "wrist_left": {
+    "width": null,
+    "height": null,
+    "K": null,
+    "distortion": null,
+    "T_flange_optical": null,
+    "fps": null
+  },
+  "wrist_right": {
+    "width": null,
+    "height": null,
+    "K": null,
+    "distortion": null,
+    "T_flange_optical": null,
+    "fps": null
+  }
+}

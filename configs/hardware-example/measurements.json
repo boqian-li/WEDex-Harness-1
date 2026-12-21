@@ -1,0 +1,22 @@
+{
+  "joint_offsets_deg": {
+    "left": null,
+    "right": null
+  },
+  "table_points_m": [],
+  "depth_frames": [],
+  "glove_mm": 2.0,
+  "left": {
+    "wrist": [],
+    "poses": [],
+    "touches": [],
+    "validation": []
+  },
+  "right": {
+    "wrist": [],
+    "poses": [],
+    "touches": [],
+    "validation": []
+  },
+  "overlays": []
+}

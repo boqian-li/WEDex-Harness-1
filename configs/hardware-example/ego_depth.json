@@ -1,0 +1,14 @@
+{
+  "width": null,
+  "height": null,
+  "fps": null,
+  "K": null,
+  "depth_scale_m": null,
+  "depth_correction_scale": null,
+  "depth_to_color": {
+    "rotation": null,
+    "translation": null
+  },
+  "distortion": null,
+  "model": null
+}

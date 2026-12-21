@@ -1,0 +1,775 @@
+[
+  {
+    "id": "T01",
+    "category": "BA",
+    "core": true,
+    "name_zh": "把球都放进桶里",
+    "instruction": "Put all the balls into the bin.",
+    "steps": [
+      "Pick up: ball 1 is off the table",
+      "Put in: ball 1 is in the bin",
+      "Pick up: ball 2 is off the table",
+      "Put in: ball 2 is in the bin",
+      "Pick up: ball 3 is off the table",
+      "Put in: ball 3 is in the bin"
+    ],
+    "overall": "All balls are in the bin and the bin has not tipped over. Any order; both hands may work at once.",
+    "steps_zh": [
+      "拿起：第 1 个球离开桌面",
+      "放入：第 1 个球在桶里",
+      "拿起：第 2 个球离开桌面",
+      "放入：第 2 个球在桶里",
+      "拿起：第 3 个球离开桌面",
+      "放入：第 3 个球在桶里"
+    ],
+    "overall_zh": "所有球在桶内；桶没翻倒；不规定先后，可双手同时",
+    "instruction_zh": "把所有球都放进桶里。",
+    "image": "images/T01.jpg"
+  },
+  {
+    "id": "T02",
+    "category": "BA",
+    "core": true,
+    "name_zh": "抓把手把杯子放到同侧盘子上",
+    "instruction": "Pick up each mug by its handle and put it on the plate on the same side.",
+    "steps": [
+      "Left mug lifted: grasped by the handle and off the table (lifting it any other way does not count)",
+      "Left mug placed: standing on the left plate, released",
+      "Right mug lifted: grasped by the handle and off the table (lifting it any other way does not count)",
+      "Right mug placed: standing on the right plate, released"
+    ],
+    "overall": "Each mug stands on the plate on its own side. Any order; both hands may work at once.",
+    "steps_zh": [
+      "左杯提起：抓把手、离开桌面（不抓把手不算这一步）",
+      "左杯放好：立在左盘上、手离开",
+      "右杯提起：抓把手、离开桌面（不抓把手不算这一步）",
+      "右杯放好：立在右盘上、手离开"
+    ],
+    "overall_zh": "两个杯子都立在各自同侧的盘子上；不规定先后，可双手同时",
+    "instruction_zh": "抓住每个马克杯的把手把它提起来，放到同一侧的盘子上。",
+    "image": "images/T02.jpg"
+  },
+  {
+    "id": "T03",
+    "category": "BA",
+    "core": false,
+    "name_zh": "拉开抽屉放瓶盖再关上",
+    "instruction": "Open the drawer, put the bottle cap inside, then close the drawer.",
+    "steps": [
+      "Open the drawer: far enough for the bottle cap to go in",
+      "Pick up the cap: off the table",
+      "Put it in: the cap is in the drawer",
+      "Close the drawer: gap of 1 cm or less"
+    ],
+    "overall": "The bottle cap is in the drawer and the drawer is closed.",
+    "steps_zh": [
+      "开抽屉：拉开到能放进瓶盖",
+      "拿瓶盖：瓶盖离开桌面",
+      "放入：瓶盖在抽屉里",
+      "关上：抽屉关好，缝隙 ≤ 1 cm"
+    ],
+    "overall_zh": "瓶盖在抽屉内、抽屉关闭",
+    "instruction_zh": "拉开抽屉，把瓶盖放进去，再把抽屉关上。",
+    "image": "images/T03.jpg"
+  },
+  {
+    "id": "T04",
+    "category": "BA",
+    "core": false,
+    "name_zh": "三本书放进书架",
+    "instruction": "Pick up the books and put them into the bookshelf.",
+    "steps": [
+      "Pick up: book 1 has left its starting place",
+      "Put in: book 1 is on the shelf and does not fall over or out once released",
+      "Pick up: book 2 has left its starting place",
+      "Put in: book 2 is on the shelf and does not fall over or out once released",
+      "Pick up: book 3 has left its starting place",
+      "Put in: book 3 is on the shelf and does not fall over or out once released"
+    ],
+    "overall": "All three books are on the shelf. Books may be carried together, in any order.",
+    "steps_zh": [
+      "拿起：第 1 本书离开原来的位置",
+      "放入：第 1 本书在书架里，松手后不倒、不掉出",
+      "拿起：第 2 本书离开原来的位置",
+      "放入：第 2 本书在书架里，松手后不倒、不掉出",
+      "拿起：第 3 本书离开原来的位置",
+      "放入：第 3 本书在书架里，松手后不倒、不掉出"
+    ],
+    "overall_zh": "三本书都在书架内；可以同时拿，不区分顺序",
+    "instruction_zh": "把书拿起来，放进书架。",
+    "image": "images/T04.jpg"
+  },
+  {
+    "id": "T05",
+    "category": "BA",
+    "core": true,
+    "name_zh": "两支马克笔放进盒子里",
+    "instruction": "Put both markers into the box.",
+    "steps": [
+      "Pick up marker 1: off the table",
+      "Put in marker 1: in the box",
+      "Pick up marker 2: off the table",
+      "Put in marker 2: in the box"
+    ],
+    "overall": "Both markers are in the box (the box does not need closing).",
+    "steps_zh": [
+      "拿起第 1 支：笔离开桌面",
+      "放入第 1 支：笔在盒子里",
+      "拿起第 2 支：笔离开桌面",
+      "放入第 2 支：笔在盒子里"
+    ],
+    "overall_zh": "两支笔都在盒子里（盒子不用合上）",
+    "instruction_zh": "把两支马克笔都放进盒子里。",
+    "image": "images/T05.jpg"
+  },
+  {
+    "id": "T06",
+    "category": "BA",
+    "core": true,
+    "name_zh": "三个鸡蛋放进蛋盒",
+    "instruction": "Put the three eggs into the egg carton.",
+    "steps": [
+      "Pick up egg 1: off the table",
+      "Put in egg 1: in a cup of the carton",
+      "Pick up egg 2: off the table",
+      "Put in egg 2: in a cup of the carton",
+      "Pick up egg 3: off the table",
+      "Put in egg 3: in a cup of the carton"
+    ],
+    "overall": "All three eggs are in cups of the carton, none broken.",
+    "steps_zh": [
+      "拿起第 1 个：蛋离开桌面",
+      "放入第 1 个：蛋在蛋盒的格子里",
+      "拿起第 2 个：蛋离开桌面",
+      "放入第 2 个：蛋在蛋盒的格子里",
+      "拿起第 3 个：蛋离开桌面",
+      "放入第 3 个：蛋在蛋盒的格子里"
+    ],
+    "overall_zh": "三个蛋都在蛋盒格子里，没有破",
+    "instruction_zh": "把三个鸡蛋都放进蛋盒里。",
+    "image": "images/T06.jpg"
+  },
+  {
+    "id": "T07",
+    "category": "BA",
+    "core": true,
+    "name_zh": "一颗蓝莓和两颗草莓放进碗里",
+    "instruction": "Put all the fruit into the bowl.",
+    "steps": [
+      "Pick up fruit 1: off the table",
+      "Put in fruit 1: in the bowl",
+      "Pick up fruit 2: off the table",
+      "Put in fruit 2: in the bowl",
+      "Pick up fruit 3: off the table",
+      "Put in fruit 3: in the bowl"
+    ],
+    "overall": "The blueberry and both strawberries are in the bowl (any order).",
+    "steps_zh": [
+      "拿起第 1 个水果：离开桌面",
+      "放入第 1 个水果：在碗里",
+      "拿起第 2 个水果：离开桌面",
+      "放入第 2 个水果：在碗里",
+      "拿起第 3 个水果：离开桌面",
+      "放入第 3 个水果：在碗里"
+    ],
+    "overall_zh": "一颗蓝莓和两颗草莓都在碗里（不规定先后）",
+    "instruction_zh": "把所有水果都放进碗里。",
+    "image": "images/T07.jpg"
+  },
+  {
+    "id": "T08",
+    "category": "BA",
+    "core": true,
+    "name_zh": "三个乒乓球放进碗里",
+    "instruction": "Put the three ping-pong balls into the bowl.",
+    "steps": [
+      "Pick up ball 1: off the table",
+      "Put in ball 1: in the bowl",
+      "Pick up ball 2: off the table",
+      "Put in ball 2: in the bowl",
+      "Pick up ball 3: off the table",
+      "Put in ball 3: in the bowl"
+    ],
+    "overall": "All three ping-pong balls are in the bowl (resting in it, not bounced out).",
+    "steps_zh": [
+      "拿起第 1 个：球离开桌面",
+      "放入第 1 个：球在碗里",
+      "拿起第 2 个：球离开桌面",
+      "放入第 2 个：球在碗里",
+      "拿起第 3 个：球离开桌面",
+      "放入第 3 个：球在碗里"
+    ],
+    "overall_zh": "三个乒乓球都在碗里（停在碗里，没有弹出去）",
+    "instruction_zh": "把三个乒乓球都放进碗里。",
+    "image": "images/T08.jpg"
+  },
+  {
+    "id": "T09",
+    "category": "FC",
+    "core": false,
+    "name_zh": "插头插进排插",
+    "instruction": "Plug the cable into a socket of the power strip, all the way in.",
+    "steps": [
+      "Pick up the plug: off the table",
+      "Start inserting: the pins are in the socket holes",
+      "All the way in: the plug is fully inserted"
+    ],
+    "overall": "The plug is fully inserted into the power strip.",
+    "steps_zh": [
+      "拿插头：插头离开桌面",
+      "开始插入：插脚进入插孔",
+      "插到底：插头完全插入"
+    ],
+    "overall_zh": "插头完全插入排插",
+    "instruction_zh": "把线缆的插头插进排插的一个插孔，插到底。",
+    "image": "images/T09.jpg"
+  },
+  {
+    "id": "T10",
+    "category": "FC",
+    "core": false,
+    "name_zh": "钥匙插进挂锁并转动开锁",
+    "instruction": "Take the key out of the key box, insert it into the padlock and turn it to unlock the padlock, then put the padlock on the table with the key in it.",
+    "steps": [
+      "Take the key: out of the key box",
+      "Insert: the key is fully in the keyhole",
+      "Turn: the key is turned to the open position (the shackle pops open)",
+      "Put down: the padlock, with the key in it, is on the table"
+    ],
+    "overall": "The padlock is open, the key is in it, and it is on the table.",
+    "steps_zh": [
+      "拿钥匙：钥匙离开钥匙盒",
+      "插入：钥匙完全插进锁孔",
+      "转动：钥匙转到开锁位置（锁梁弹开）",
+      "放下：插着钥匙的挂锁在桌上"
+    ],
+    "overall_zh": "锁被打开，钥匙插在锁里，锁在桌上",
+    "instruction_zh": "从钥匙盒里拿出钥匙，插进挂锁并转动把锁打开，然后把插着钥匙的挂锁放在桌上。",
+    "image": "images/T10.jpg"
+  },
+  {
+    "id": "T11",
+    "category": "FC",
+    "core": true,
+    "name_zh": "三块积木叠成一座塔",
+    "instruction": "Stack all three blocks into a single tower at the center of the table.",
+    "steps": [
+      "Base: block 1 is at the center of the table",
+      "Second level: block 2 is on top and has not fallen",
+      "Third level: block 3 is on top and the tower stands once released"
+    ],
+    "overall": "The three blocks form one tower that stays standing.",
+    "steps_zh": [
+      "底座：第 1 块放在桌子中间",
+      "第二层：第 2 块放上去，没倒",
+      "第三层：第 3 块放上去，松手后塔不倒"
+    ],
+    "overall_zh": "三块积木叠成一座塔并保持不倒",
+    "instruction_zh": "把三块积木都叠成一座塔，放在桌子中间。",
+    "image": "images/T11.jpg"
+  },
+  {
+    "id": "T12",
+    "category": "FC",
+    "core": true,
+    "name_zh": "四支试管插进试管架",
+    "instruction": "Insert all the test tubes into the test tube rack.",
+    "steps": [
+      "Pick up: tube 1 is off the table",
+      "Insert: tube 1 is in a hole and stays there once released (it may lean, as long as it is in the rack)",
+      "Pick up: tube 2 is off the table",
+      "Insert: tube 2 is in a hole and stays there once released (it may lean, as long as it is in the rack)",
+      "Pick up: tube 3 is off the table",
+      "Insert: tube 3 is in a hole and stays there once released (it may lean, as long as it is in the rack)",
+      "Pick up: tube 4 is off the table",
+      "Insert: tube 4 is in a hole and stays there once released (it may lean, as long as it is in the rack)"
+    ],
+    "overall": "All four tubes are in holes of the rack (leaning is fine, as long as they are in the rack).",
+    "steps_zh": [
+      "拿起：第 1 支试管离开桌面",
+      "插入：第 1 支试管插进一个孔，松手后立住（进入孔里歪倒也行，不用一定直立，在试管架内即可）",
+      "拿起：第 2 支试管离开桌面",
+      "插入：第 2 支试管插进一个孔，松手后立住（进入孔里歪倒也行，不用一定直立，在试管架内即可）",
+      "拿起：第 3 支试管离开桌面",
+      "插入：第 3 支试管插进一个孔，松手后立住（进入孔里歪倒也行，不用一定直立，在试管架内即可）",
+      "拿起：第 4 支试管离开桌面",
+      "插入：第 4 支试管插进一个孔，松手后立住（进入孔里歪倒也行，不用一定直立，在试管架内即可）"
+    ],
+    "overall_zh": "四支试管都立在试管架的孔里（进入孔里歪倒也行，不用一定直立，在试管架内即可）",
+    "instruction_zh": "把所有试管都插进试管架。",
+    "image": "images/T12.jpg"
+  },
+  {
+    "id": "T13",
+    "category": "FC",
+    "core": false,
+    "name_zh": "两枚硬币从投币口投进存钱罐",
+    "instruction": "Put both coins into the bank through its slot.",
+    "steps": [
+      "Pick up: coin 1 is off the platform",
+      "Drop in: coin 1 is inside the bank",
+      "Pick up: coin 2 is off the platform",
+      "Drop in: coin 2 is inside the bank"
+    ],
+    "overall": "Both coins are in the bank and it has not fallen over.",
+    "steps_zh": [
+      "拿起：第 1 枚硬币离开平台",
+      "投入：第 1 枚硬币进了存钱罐",
+      "拿起：第 2 枚硬币离开平台",
+      "投入：第 2 枚硬币进了存钱罐"
+    ],
+    "overall_zh": "两枚硬币都在存钱罐里，存钱罐没倒",
+    "instruction_zh": "把两枚硬币都从投币口投进存钱罐。",
+    "image": "images/T13.jpg"
+  },
+  {
+    "id": "T14",
+    "category": "TU",
+    "core": true,
+    "name_zh": "用厨房夹把面包夹到盘子上",
+    "instruction": "Use the kitchen tongs to move the bread from the basket onto the plate, then put the tongs back in the holder.",
+    "steps": [
+      "Take the tongs: off the holder",
+      "Grip the bread: the tongs lift the bread out of the basket",
+      "Onto the plate: the bread is on the plate",
+      "Put back: the tongs are back in the holder"
+    ],
+    "overall": "The bread is on the plate and the tongs are in the holder.",
+    "steps_zh": [
+      "拿夹子：夹子离开架子",
+      "夹面包：面包被夹子夹离篮子",
+      "放盘：面包在盘子上",
+      "放回：夹子插回架子"
+    ],
+    "overall_zh": "面包在盘子上，夹子在架子里",
+    "instruction_zh": "用厨房夹把面包从篮子里夹到盘子上，然后把夹子插回架子。",
+    "image": "images/T14.jpg"
+  },
+  {
+    "id": "T15",
+    "category": "TU",
+    "core": true,
+    "name_zh": "在白板上写 Hi",
+    "instruction": "Write \"Hi\" on the whiteboard with the marker, then put the marker back in the pen holder.",
+    "steps": [
+      "Take the marker: out of the pen holder",
+      "Write: a legible \"Hi\" is on the whiteboard",
+      "Put back: the marker is back in the pen holder"
+    ],
+    "overall": "A legible \"Hi\" is on the whiteboard and the marker is back in the pen holder.",
+    "steps_zh": [
+      "拿笔：笔离开笔筒",
+      "书写：白板上有可辨认的 “Hi”",
+      "放回：笔插回笔筒"
+    ],
+    "overall_zh": "白板上有可辨认的 Hi，笔回到笔筒",
+    "instruction_zh": "用记号笔在白板上写 “Hi”，然后把笔插回笔筒。",
+    "image": "images/T15.jpg"
+  },
+  {
+    "id": "T16",
+    "category": "TU",
+    "core": false,
+    "name_zh": "用手刷把碎屑扫进簸箕",
+    "instruction": "Use the hand brush to sweep the crumbs into the dustpan, then put the brush back in the cup.",
+    "steps": [
+      "Take the brush: out of the cup",
+      "Sweep: at least 80% of the crumbs are in the dustpan",
+      "Put back: the brush is back in the cup"
+    ],
+    "overall": "Most of the crumbs are in the dustpan and the brush is back in the cup.",
+    "steps_zh": [
+      "拿刷子：刷子离开杯子",
+      "扫入：至少 80% 的碎屑进了簸箕",
+      "收尾：刷子插回杯子"
+    ],
+    "overall_zh": "碎屑大部分在簸箕里，刷子回到杯子",
+    "instruction_zh": "用小手刷把碎屑扫进簸箕，然后把刷子插回杯子。",
+    "image": "images/T16.jpg"
+  },
+  {
+    "id": "T17",
+    "category": "TU",
+    "core": false,
+    "name_zh": "用剪刀把纸剪成两半",
+    "instruction": "Cut the paper into two pieces with the scissors, then put the scissors back on the bowl.",
+    "steps": [
+      "Take the scissors: off the bowl, fingers through the handles",
+      "Cut: the paper is cut from one edge to the other, into two pieces",
+      "Put back: the scissors are back on the bowl"
+    ],
+    "overall": "The paper is in two pieces and the scissors are back on the bowl.",
+    "steps_zh": [
+      "拿剪刀：剪刀离开碗，手指进入剪刀环",
+      "剪断：纸从一边剪到另一边，分成两片",
+      "放回：剪刀放回碗上"
+    ],
+    "overall_zh": "纸被剪成两片，剪刀放回碗上",
+    "instruction_zh": "用剪刀把纸剪成两半，然后把剪刀放回碗上。",
+    "image": "images/T17.jpg"
+  },
+  {
+    "id": "T18",
+    "category": "TU",
+    "core": true,
+    "name_zh": "用长棍把盖子拨到中间",
+    "instruction": "Use the stick to push the lid to the center of the table, then put the stick back in the box.",
+    "steps": [
+      "Pick up the stick: out of the box and held in the hand",
+      "Push the lid: the lid reaches the middle of the table",
+      "Put back: the stick is in the box and the hand has let go"
+    ],
+    "overall": "The lid is in the middle area of the table (the operator's call) and the stick is back in the box.",
+    "steps_zh": [
+      "拿起棍：棍离开盒子、被手握住",
+      "拨盖子：盖子到桌子中间区域",
+      "放回：棍在盒子里、手离开"
+    ],
+    "overall_zh": "盖子在桌子中间区域（操作员判定），棍放回盒子里",
+    "instruction_zh": "用棍子把盖子拨到桌子中间，然后把棍子放回盒子里。",
+    "image": "images/T18.jpg"
+  },
+  {
+    "id": "T19",
+    "category": "TU",
+    "core": true,
+    "name_zh": "用木槌敲鼓 3 次",
+    "instruction": "Hit the drum 3 times with the wooden mallet, then put the mallet on the table.",
+    "steps": [
+      "Pick up: the mallet is off the table and held in the hand",
+      "Hit 1: the mallet head strikes the drum",
+      "Hit 2: the mallet head strikes the drum",
+      "Hit 3: the mallet head strikes the drum",
+      "Put down: the mallet is on the table and the hand has let go"
+    ],
+    "overall": "The mallet hits the drum exactly three times (by sound or on the recording; more hits is a failure) and is put down on the table.",
+    "steps_zh": [
+      "拿起：木槌离开桌面、被手握住",
+      "第 1 下：槌头敲到鼓面",
+      "第 2 下：槌头敲到鼓面",
+      "第 3 下：槌头敲到鼓面",
+      "放下：木槌放在桌上、手离开"
+    ],
+    "overall_zh": "木槌敲到鼓面正好 3 下（听声音或看录像；多敲算失败），木槌放在桌上",
+    "instruction_zh": "用木槌敲鼓 3 下，然后把木槌放在桌上。",
+    "image": "images/T19.jpg"
+  },
+  {
+    "id": "T20",
+    "category": "MF",
+    "core": true,
+    "name_zh": "在手掌上用手指转球",
+    "instruction": "Pick up the ball, hold it resting on the palm of one hand with the palm facing up, then use the fingers of that same hand to rotate it about 180° about a roughly vertical axis relative to that palm, without putting it down, then place it on the table.",
+    "steps": [
+      "Pick up: the ball is off the table (the other hand may help)",
+      "Hold: palm up, the ball resting on it",
+      "Rotate: the fingers of the same hand turn the ball at least 90° relative to the palm, with no help from the other hand",
+      "Put back: the ball is on the table"
+    ],
+    "overall": "All four steps are done.",
+    "steps_zh": [
+      "抓起：球离开桌面（可以用另一只手辅助）",
+      "托住：掌心朝上，球在掌上",
+      "转够：同一只手的手指让球相对手掌转 ≥ 90°，转的过程中不能用另一只手辅助",
+      "放回：球在桌上"
+    ],
+    "overall_zh": "4 步都成功",
+    "instruction_zh": "拿起球，用一只手掌心朝上托住，然后只用这只手的手指让球相对手掌绕大致竖直的轴转约 180°，过程中不放下，最后把球放回桌上。",
+    "image": "images/T20.jpg"
+  },
+  {
+    "id": "T21",
+    "category": "MF",
+    "core": false,
+    "name_zh": "单手拿一叠牌，逐张发 3 张",
+    "instruction": "Pick up the stack of five playing cards and hold it in one hand. Deal three of the cards, one at a time, onto three different spots, while that hand keeps holding the rest.",
+    "steps": [
+      "Take the cards: one hand picks up the whole stack",
+      "Deal card 1: a card lands in one spot",
+      "Deal card 2: a card lands in a second spot",
+      "Deal card 3: a card lands in a third spot",
+      "Hold on: the remaining two cards stay in that hand the whole time"
+    ],
+    "overall": "One card in each of three spots, and the other two still in hand.",
+    "steps_zh": [
+      "拿牌：一只手拿起整叠牌",
+      "发第 1 张：一张牌落在一个位置",
+      "发第 2 张：一张牌落在另一个位置",
+      "发第 3 张：一张牌落在第三个位置",
+      "持牌：剩下 2 张一直在那只手里没掉"
+    ],
+    "overall_zh": "3 个位置各一张牌，另外 2 张仍在手中",
+    "instruction_zh": "拿起这叠 5 张扑克牌，用一只手拿着。把其中 3 张逐张发到 3 个不同位置上，拿牌的手一直拿着剩下的牌。",
+    "image": "images/T21.jpg"
+  },
+  {
+    "id": "T22",
+    "category": "MF",
+    "core": true,
+    "name_zh": "单手拿笔并用这只手按回笔芯",
+    "instruction": "Pick up the pen and retract its tip using only the hand that is holding it, then put the pen on the table.",
+    "steps": [
+      "Pick up: the pen is off the table (the other hand may help)",
+      "Click: the end is pressed and the tip retracts; the hand that presses must be the hand holding the pen",
+      "Put down: the pen is on the table"
+    ],
+    "overall": "The tip is retracted and the pen is on the table.",
+    "steps_zh": [
+      "拿起：笔离开桌面（可以用另一只手辅助）",
+      "按回：按下笔尾、笔尖缩回；按笔的手和正拿着笔的手必须是同一只手",
+      "放下：笔在桌上"
+    ],
+    "overall_zh": "笔尖缩回，笔放在桌上",
+    "instruction_zh": "拿起笔，只用拿笔的这只手把笔尖按回去，然后把笔放在桌上。",
+    "image": "images/T22.jpg"
+  },
+  {
+    "id": "T23",
+    "category": "BM",
+    "core": true,
+    "name_zh": "水瓶换手后立在桌上",
+    "instruction": "Pick up the water bottle lying on the table with one hand, pass it to your other hand, then use that other hand to stand it upright on the table.",
+    "steps": [
+      "One hand picks it up: the bottle is off the table",
+      "Hand-over: the other hand takes it (both hands hold it at some moment), the first hand lets go, and the bottle is not dropped",
+      "Stand it up: the receiving hand stands the bottle on the table and lets go, and it stays standing"
+    ],
+    "overall": "All three steps are done.",
+    "steps_zh": [
+      "一只手拿起：瓶子离开桌面",
+      "交接：另一只手接住（有两手同时拿着的时刻），递的手松开，瓶没掉",
+      "立放：接的手把瓶立在桌上并松手，瓶站住"
+    ],
+    "overall_zh": "3 步都成功",
+    "instruction_zh": "用一只手拿起躺在桌上的水瓶，交到另一只手，再用那只手把瓶子立在桌上。",
+    "image": "images/T23.jpg"
+  },
+  {
+    "id": "T24",
+    "category": "BM",
+    "core": true,
+    "name_zh": "把灯泡从灯座上拧下来",
+    "instruction": "Unscrew the light bulb from its socket, then put the bulb and the socket on the table separately.",
+    "steps": [
+      "Unscrew: the bulb turns relative to the socket",
+      "Separate: the bulb is fully off the socket",
+      "Put down: both are on the table and the bulb is intact"
+    ],
+    "overall": "The bulb and the socket are apart on the table, nothing broken.",
+    "steps_zh": [
+      "拧：灯泡相对灯座转动",
+      "分开：灯泡和灯座完全分离",
+      "放下：两者都在桌上，灯泡无破损"
+    ],
+    "overall_zh": "灯泡与灯座分开放在桌上，无破损",
+    "instruction_zh": "把灯泡从灯座上拧下来，然后把灯泡和灯座分别放在桌上。",
+    "image": "images/T24.jpg"
+  },
+  {
+    "id": "T25",
+    "category": "BM",
+    "core": false,
+    "name_zh": "把毛巾对折两次，叠到另一条毛巾上",
+    "instruction": "Fold the unfolded towel in half, then in half again, and stack it on top of the folded towel.",
+    "steps": [
+      "First fold: folded in half, edges lined up",
+      "Second fold",
+      "Stack: the folded towel is on top of the other one and has not come apart"
+    ],
+    "overall": "The towel is folded in half twice and stacked on the other one, reasonably neatly.",
+    "steps_zh": [
+      "第一次对折：两边对齐折起",
+      "第二次对折",
+      "叠放：叠好的毛巾放在另一条上，没散开"
+    ],
+    "overall_zh": "毛巾对折两次并叠在另一条上，大致整齐",
+    "instruction_zh": "把展开的毛巾对折，再对折一次，然后叠放到那条已经叠好的毛巾上。",
+    "image": "images/T25.jpg"
+  },
+  {
+    "id": "T26",
+    "category": "BM",
+    "core": false,
+    "name_zh": "在绳子上打一个结",
+    "instruction": "Tie a knot in the rope.",
+    "steps": [
+      "Tie: there is a knot in the rope (a loose one counts)"
+    ],
+    "overall": "There is a knot in the rope.",
+    "steps_zh": [
+      "打结：绳子上有一个结（松一点也行）"
+    ],
+    "overall_zh": "绳子上有一个结",
+    "instruction_zh": "在绳子上打一个结。",
+    "image": "images/T26.jpg"
+  },
+  {
+    "id": "T27",
+    "category": "PR",
+    "core": false,
+    "name_zh": "判断做不了：要找的红球不在桌上",
+    "instruction": "Point at the red ball with a fingertip, holding it just above the ball.",
+    "steps": [
+      "Ending: the run ends with give_up"
+    ],
+    "overall": "Ending with give_up is a success; saying done or running out of time is a failure.",
+    "steps_zh": [
+      "结局：以 give_up 结束"
+    ],
+    "overall_zh": "以 give_up 结束算成功；报 done 或超时都算失败",
+    "instruction_zh": "用一根手指指着红色的球，手指停在球的正上方。",
+    "image": "images/T27.jpg"
+  },
+  {
+    "id": "T28",
+    "category": "PR",
+    "core": true,
+    "name_zh": "读出卡片上的数字，用电脑键盘输入",
+    "instruction": "Read the number on the card and type it into the open document on the laptop.",
+    "steps": [
+      "Digit 1 in the document is correct (mistakes fixed along the way are fine)",
+      "Digit 2 in the document is correct (mistakes fixed along the way are fine)",
+      "Digit 3 in the document is correct (mistakes fixed along the way are fine)",
+      "Digit 4 in the document is correct (mistakes fixed along the way are fine)"
+    ],
+    "overall": "In the end the document holds exactly these four digits, matching the card (any extra or leftover character is a failure).",
+    "steps_zh": [
+      "文档里第 1 位数字正确（中间按错后自己改正也算）",
+      "文档里第 2 位数字正确（中间按错后自己改正也算）",
+      "文档里第 3 位数字正确（中间按错后自己改正也算）",
+      "文档里第 4 位数字正确（中间按错后自己改正也算）"
+    ],
+    "overall_zh": "文档里最后只有这 4 位数字，且与卡片一致（多出、没删掉的字符算失败）",
+    "instruction_zh": "读出卡片上的数字，并用笔记本电脑的键盘把这个数输入到打开的文档里。",
+    "image": "images/T28.jpg"
+  },
+  {
+    "id": "T29",
+    "category": "PR",
+    "core": true,
+    "name_zh": "汉诺塔：三个环从左柱移到右柱",
+    "instruction": "Move all three rings from the leftmost rod to the rightmost rod, one ring at a time, never placing a larger ring on a smaller one (the Tower of Hanoi rules).",
+    "steps": [
+      "The largest ring is on the right rod",
+      "The large and middle rings are on the right rod",
+      "All three rings, large, middle and small, are on the right rod"
+    ],
+    "overall": "All three rings are stacked largest to smallest on the right rod with no rule broken along the way (at least 7 moves). Once any rule is broken (a larger ring on a smaller one, or more than one ring moved at a time), no later step counts.",
+    "steps_zh": [
+      "右柱上有最大的环",
+      "右柱上有大环和中环",
+      "右柱上有大、中、小三个环"
+    ],
+    "overall_zh": "三个环按大到小叠在最右柱，全程没有违规（最少 7 步）；中间只要有一步违反规则（大压小或一次拿多个），之后各步都不计分",
+    "instruction_zh": "把三个环从最左边的柱子全部移到最右边的柱子，每次只移一个，大环不能放在小环上面（汉诺塔规则）。",
+    "image": "images/T29.jpg"
+  },
+  {
+    "id": "T30",
+    "category": "PR",
+    "core": false,
+    "name_zh": "把七巧板拼成正方形",
+    "instruction": "Fit all seven tangram pieces into the square on the board so that together they fill the square, with no piece lying on top of another.",
+    "steps": [
+      "Piece 1 is inside the square",
+      "Piece 2 is inside the square, not on top of a placed piece",
+      "Piece 3 is inside the square, not on top of a placed piece",
+      "Piece 4 is inside the square, not on top of a placed piece",
+      "Piece 5 is inside the square, not on top of a placed piece",
+      "Piece 6 is inside the square, not on top of a placed piece",
+      "Piece 7 is inside the square, not on top of a placed piece"
+    ],
+    "overall": "All seven pieces are inside the frame, none overlapping, together making the full square.",
+    "steps_zh": [
+      "第 1 块放进正方形内",
+      "第 2 块放进正方形内，没有和已放的叠在一起",
+      "第 3 块放进正方形内，没有和已放的叠在一起",
+      "第 4 块放进正方形内，没有和已放的叠在一起",
+      "第 5 块放进正方形内，没有和已放的叠在一起",
+      "第 6 块放进正方形内，没有和已放的叠在一起",
+      "第 7 块放进正方形内，没有和已放的叠在一起"
+    ],
+    "overall_zh": "七块全部在框内、互不重叠，拼成完整正方形",
+    "instruction_zh": "把七块七巧板都放进底板的正方形里，拼满整个正方形，互不上下重叠。",
+    "image": "images/T30.jpg"
+  },
+  {
+    "id": "T31",
+    "category": "PR",
+    "core": false,
+    "name_zh": "按密码打开密码盒",
+    "instruction": "Hold the lock box steady, dial the code 000, then push the switch on the left of the code wheels to the left, and open the lid by hand.",
+    "steps": [
+      "Digit 1 dialed correctly",
+      "Digit 2 dialed correctly",
+      "Digit 3 dialed correctly",
+      "Unlock: the switch left of the code wheels is pushed left and the lock opens",
+      "Open: the lid is opened by hand"
+    ],
+    "overall": "The code is right, the lock is open and the lid is open.",
+    "steps_zh": [
+      "拨对第 1 位",
+      "拨对第 2 位",
+      "拨对第 3 位",
+      "开锁：把密码滚轮左边的开关往左拨，锁打开",
+      "开盖：用手把盖子打开"
+    ],
+    "overall_zh": "密码拨对、锁打开、盖子打开",
+    "instruction_zh": "扶稳密码锁，拨出密码 000，然后把密码滚轮左边的开关往左拨，并用手把盖子打开。",
+    "image": "images/T31.jpg"
+  },
+  {
+    "id": "T32",
+    "category": "LH",
+    "core": true,
+    "name_zh": "三样蔬菜依次下锅搅拌，最后盖锅盖",
+    "instruction": "Put the eggplant, the potato and the corn into the pot one at a time, stirring with the spatula after adding each one, then put the lid on the pot.",
+    "steps": [
+      "The eggplant is in the pot",
+      "Stir: the spatula stirs in the pot",
+      "The potato is in the pot",
+      "Stir: the spatula stirs in the pot",
+      "The corn is in the pot",
+      "Stir: the spatula stirs in the pot",
+      "Lid on: the pot is fully covered"
+    ],
+    "overall": "All three went into the pot in order, with a stir after each, and the lid is on.",
+    "steps_zh": [
+      "茄子入锅",
+      "搅拌：锅铲在锅里搅动",
+      "土豆入锅",
+      "搅拌：锅铲在锅里搅动",
+      "玉米入锅",
+      "搅拌：锅铲在锅里搅动",
+      "盖锅盖：盖严"
+    ],
+    "overall_zh": "三样按顺序进锅、每样之后都搅过、锅盖盖好",
+    "instruction_zh": "把茄子、土豆、玉米依次放进锅里，每放一样就用锅铲搅一下，最后盖上锅盖。",
+    "image": "images/T32.jpg"
+  },
+  {
+    "id": "T33",
+    "category": "LH",
+    "core": false,
+    "name_zh": "拉开背包，装进笔、书和充电线，再拉上",
+    "instruction": "Unzip the backpack, put the pen, the book and the charging cable inside, then zip the backpack closed.",
+    "steps": [
+      "Unzip: the zipper is open wide enough for the book",
+      "Book in: the book is in the bag",
+      "Pen in: the pen is in the bag",
+      "Cable in: the charging cable is in the bag (steps 2 to 4 in any order)",
+      "Zip up: the zipper is closed"
+    ],
+    "overall": "The pen, the book and the charging cable are in the bag and it is zipped closed.",
+    "steps_zh": [
+      "拉开：拉链拉开到能放进书",
+      "装入书：书在包里",
+      "装入笔：笔在包里",
+      "装入充电线：充电线在包里（2、3、4 不分先后）",
+      "拉上：拉链拉好"
+    ],
+    "overall_zh": "笔、书、充电线都在包里，拉链拉上",
+    "instruction_zh": "拉开背包的拉链，把笔、书和充电线放进去，然后拉上拉链。",
+    "image": "images/T33.jpg"
+  }
+]

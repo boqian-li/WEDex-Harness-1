@@ -1,0 +1,7 @@
+{
+  "provider": "openai_responses",
+  "model": "gpt-6.2-sol",
+  "effort": "high",
+  "max_output_tokens": 32000,
+  "timeout_s": 300
+}

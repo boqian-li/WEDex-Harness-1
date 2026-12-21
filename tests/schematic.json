@@ -1,0 +1,14 @@
+{
+  "frame": "right-handed, x to the right, y forward, z up, metres",
+  "table_z_m": 0,
+  "arms": {
+    "model": "Two synthetic end effectors",
+    "tcp": "Each TCP is at a hand base",
+    "known_limits": "No arm joints or object dynamics",
+    "workspace_box_m": {"min":[-0.44,-0.32,0.08], "max":[0.44,0.32,0.60]}
+  },
+  "hands": {"model":"schematic 20-joint hands", "joint_order":"thumb to little finger, four joints each", "gloves":"none", "measured":[]},
+  "cameras": {"ego_camera":"overhead", "wrist_left":"left overhead detail", "wrist_right":"right overhead detail"},
+  "rules": {"wrist_camera_min_height_over_table_m":0, "hands_min_gap_m":0.06, "max_tcp_speed_m_s":0.1,
+            "note":"Offline illustration only. Only the TCPs and fingertips are sampled"}
+}

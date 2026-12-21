@@ -1,0 +1,121 @@
+{
+  "arms": {
+    "url": "https://drive.usercontent.google.com/download?id=1yKoPUlVErqyaKnKDp0T8GjlkHOulh6AL&export=download&confirm=t",
+    "revision": "M6-S-CCS-696-V4.0_Base_and_Stand_Asm",
+    "files": {
+      "Base_L.STL": "f22c309ed8cacd2fc776e2f72a2fc5618d9da84315267377edd3205e91ebbcb5",
+      "Base_R.STL": "f22c309ed8cacd2fc776e2f72a2fc5618d9da84315267377edd3205e91ebbcb5",
+      "Link1_L.STL": "d00097eec49600a4111ee5a124d6636f50ea09a7a1dc8486d98f4370dde7a932",
+      "Link1_R.STL": "fdb1075fe0b41e5c2cb7c2fe13c9d2e62ff4dd6eb540ea841b8603db28369dd0",
+      "Link2_L.STL": "4776a6a2086ddc61b1643aff93386e545baccef2751db29d863fe027a76f325e",
+      "Link2_R.STL": "53eb9fc69c939d2ebd4f32c1df341c1c42bc3d9d0911db0c9fcee70aa2701b34",
+      "Link3_L.STL": "d58f1039bd3eb2ccc1a1959b89d2de7ae714344ad8cb8b78ef97b92dcd317d26",
+      "Link3_R.STL": "122456d8fc3e81694f352fc1f29d0bc19066f7f3d7572857a1be1e7c030dec9c",
+      "Link4_L.STL": "77f18566339f38acac1785fae517b05ff1e5247b95404ce26536d215bbed9cd7",
+      "Link4_R.STL": "77f18566339f38acac1785fae517b05ff1e5247b95404ce26536d215bbed9cd7",
+      "Link5_L.STL": "573f15ee62b0a9b2d62aceeb756800fd86969a685535e91416b73d51f1c57613",
+      "Link5_R.STL": "2de51a340695c89b2fd58b1171dfacc4d85aa4e6cd50879e021a2d0bde8599a8",
+      "Link6_L.STL": "b6b7570d8ebf1d2acb01baf8941b892f5a5f72aaa05503ab8340da8a2a7b2c13",
+      "Link6_R.STL": "49722d14b9ac34a84a41c95f49bd0b2a8859d4a05f66b247822bf36b0a703cd5",
+      "Link7_L.STL": "126cc7d41c37049ce34d2636bfe2d460c21e3429ed080877d1c5e983109ef798",
+      "Link7_R.STL": "6eb75b059ff383e90a153be840bcce84b23d8f8afd074b1bc9dfec1b18c2351f",
+      "Link_Base.STL": "95b3f71bb8c0c1236a62dd622a2973252be0817880d13bdda1daabc6e1e11433",
+      "Link_Stand.STL": "5b550a122b8f819a5237fff1bba3568ccf4a56ce19305de0e897fbdb72148113"
+    }
+  },
+  "hands": {
+    "repo": "wuji-technology/wuji-description",
+    "revision": "ae76e4303c179eb40ca737f271f9ec33c831063d",
+    "files": {
+      "LICENSE": "38b27e3155e0c1c8d6f3e909e7a00359a302085dfd9ae963b52a91cbbe25afa3",
+      "hand2/body/meshes/left/l_index_finger_distal.STL": "fc27b41e8e3421fa1dc7235953a7b7acf225d099dfc4d28acea5de9d5f9f9a1f",
+      "hand2/body/meshes/left/l_index_finger_middle.STL": "ea2a12b2bda01db3df716ba748141c95aa30329c2a57a288fac96a8a396e69c3",
+      "hand2/body/meshes/left/l_index_finger_proximal.STL": "889893c611ee8990aadd801a14d80595aff1c79735b99dcb6e4b5c714b9449f5",
+      "hand2/body/meshes/left/l_index_finger_proximal_abd.STL": "4fa93695830162e6b53bd5e71f04c7ee0be8e1e8392d5808c91a247595c67fd6",
+      "hand2/body/meshes/left/l_index_finger_tip.STL": "46705a19ba01c9bb47fbb5fd980d328517db0873075d51d45fc4cdb2c7ca95ba",
+      "hand2/body/meshes/left/l_middle_finger_distal.STL": "216b989ffeb09e8c1a2a9020f24877a2a5d77636b7b04003627dd6d08bd4ad15",
+      "hand2/body/meshes/left/l_middle_finger_middle.STL": "09806f63737d840fe948b25029d0dc3a95c10b486091e4fd2ec740d8b232257b",
+      "hand2/body/meshes/left/l_middle_finger_proximal.STL": "b72d9f7c7918f072e6f33c3ac6db8fb2144c59ccebe7c2dcdd4b57768296f279",
+      "hand2/body/meshes/left/l_middle_finger_proximal_abd.STL": "42620fb534341111f6a3197b131c6fd4d9083314c186ee505249e08f454a5d6f",
+      "hand2/body/meshes/left/l_middle_finger_tip.STL": "aa27917fea1ab37016316dbca2d278d9c58820e4ddc25e03bee702494da02efe",
+      "hand2/body/meshes/left/l_pinky_distal.STL": "6498e7dd931fea54186893bc786d3df5fa9746a267ebbc669d953368e14fad02",
+      "hand2/body/meshes/left/l_pinky_middle.STL": "ce31549c1bbec187bf93c33f0938a7d5731d790879a6e65bb0b1afef92760cf2",
+      "hand2/body/meshes/left/l_pinky_proximal.STL": "a78b77810a676d0976dae62b370612ab2c7a433c77704c42ac20e269719d40e9",
+      "hand2/body/meshes/left/l_pinky_proximal_abd.STL": "8532bc1395fe8882146d79d4e4a0038e82cf702ddebda1b5d1efe0e0045ed1fc",
+      "hand2/body/meshes/left/l_pinky_tip.STL": "2128cdadca57dd6b9b242fa96cabfe52f3c6cb777c68a9adb5fef4087b48d891",
+      "hand2/body/meshes/left/l_ring_finger_distal.STL": "446ab578da37bf620259d204065d627978fba998391ef726f41eafd51c349855",
+      "hand2/body/meshes/left/l_ring_finger_middle.STL": "af73e9dba84ef1159984037f865952bc14c19e4fd77074d166288156a94ce2e2",
+      "hand2/body/meshes/left/l_ring_finger_proximal.STL": "7fddea702914b31f406460d2f5b8333d1ecaa09042a39e617786955373e39ed1",
+      "hand2/body/meshes/left/l_ring_finger_proximal_abd.STL": "d380d1e07d60f72a4b90ab7baac266a8aeed833a4ffe28ab7416d8ebb198c9ed",
+      "hand2/body/meshes/left/l_ring_finger_tip.STL": "e8b808dfa9453a36694d738b63c00ea469bf390f13a4667d2354c0541a0ad6e5",
+      "hand2/body/meshes/left/l_thumb_distal.STL": "dac0e148940e378bbcfb53a2a8b52d61dff6abfb3af71296060383684683f849",
+      "hand2/body/meshes/left/l_thumb_middle.STL": "34eba9907f61397e4857d6867b2f19fb183e889892aabd4f5d8bdd5b854a3067",
+      "hand2/body/meshes/left/l_thumb_proximal.STL": "90b645053fb51cf0749aa3ced0db96aa9f3eea71eeb49154e3d0d4debb729ce5",
+      "hand2/body/meshes/left/l_thumb_proximal_abd.STL": "d31c847c6b0bdc3e1c0c9443942db6a5cc7a3e154a0c3b58040557024615471d",
+      "hand2/body/meshes/left/l_thumb_tip.STL": "90e4ca9a22233e449ca6aef8f81b048401b6e46e50ecc5ca1843dbd473a82945",
+      "hand2/body/meshes/left/l_wrist.STL": "54e86d34d8f486f0a769f8c77708afb73c3d621c15938ebd623bad86f71fb139",
+      "hand2/body/meshes/right/r_index_finger_distal.STL": "24e32dc514b03fe545458f881385b354ea5f73269ea0bb936460227f76ca63f6",
+      "hand2/body/meshes/right/r_index_finger_middle.STL": "92291cb51f2368f75b1dc82887bbc5f91cc6e5c322976290075cf44f6a929e22",
+      "hand2/body/meshes/right/r_index_finger_proximal.STL": "e34f81c24aa4e91a53c3865c490f8311d32041fb9ba5e43532eeeb36f875baa8",
+      "hand2/body/meshes/right/r_index_finger_proximal_abd.STL": "36211909a4e4e740fe5e2e74aaf6c59ce336c020ae071a5ad96abe5bf31d88dc",
+      "hand2/body/meshes/right/r_index_finger_tip.STL": "e78b5c965811e030ce8237f8b5d5547712050f5d01b98acea3ba0fdb283629c2",
+      "hand2/body/meshes/right/r_middle_finger_distal.STL": "31886b660ac59e947af105ac4159f599694bdc9f41f886fceee797954a884b67",
+      "hand2/body/meshes/right/r_middle_finger_middle.STL": "ce276d039293a1da278530538204f477d0d741ea4817b650d85f90d209bda02e",
+      "hand2/body/meshes/right/r_middle_finger_proximal.STL": "5a47d194f8d43fa059f021ea50d5d8d61b2db218a3fa58a3c3f7098976b088b2",
+      "hand2/body/meshes/right/r_middle_finger_proximal_abd.STL": "d5bbb39cacf91d6ff8f764f2997ef41bff546d7783774d47ff0917a2fd3452ce",
+      "hand2/body/meshes/right/r_middle_finger_tip.STL": "b11bc306d9d0dfb2a99480c3cccff95f2671adc7f37bb77c6a9f43a5fcadc05d",
+      "hand2/body/meshes/right/r_pinky_distal.STL": "880389503daa929960f1e3c97d6826e1578d0ec4ced94303e3d09bdc080c7b33",
+      "hand2/body/meshes/right/r_pinky_middle.STL": "53d72b946690ee54a2b3c699521118e746f9ec2daf90690780cbcb17d0370bbd",
+      "hand2/body/meshes/right/r_pinky_proximal.STL": "56a4e024ee0d64517190e271b7443b84f2f53f60580df6a34ecbcb90bd9f3192",
+      "hand2/body/meshes/right/r_pinky_proximal_abd.STL": "5e4b0f3f928cb81287b0c6727aba7dc5445d47080f1faf3640a242a02fb2f672",
+      "hand2/body/meshes/right/r_pinky_tip.STL": "ddb28bb820e90f3ad931905959d2665a09dab7ec9b465f8c4c28aeb711dfeed1",
+      "hand2/body/meshes/right/r_ring_finger_distal.STL": "8351d83b37e94f5245c8b9ba87b7db47fb028d85e62543cd84dca5f1472c4bb3",
+      "hand2/body/meshes/right/r_ring_finger_middle.STL": "ea938bd254f9c23440954089c8f898a9032aaca6aa810f85fa0a0c47c2630679",
+      "hand2/body/meshes/right/r_ring_finger_proximal.STL": "9aebcd926a1b825bb0ab5a02ee4909855d40e5af6eb4cba5a4e83cd82296a70a",
+      "hand2/body/meshes/right/r_ring_finger_proximal_abd.STL": "e4265f3860b82a67b496d9617a3bbc1a88544463e94b7fc3ad60333385a593a4",
+      "hand2/body/meshes/right/r_ring_finger_tip.STL": "13661aab42a6a95153f9c793ce54d1a0156260cd3389339f53a671904c781bc1",
+      "hand2/body/meshes/right/r_thumb_distal.STL": "a1f3250a16bf47a193166e89201386f050f0728e456658acd3ec5a2bd028b7e9",
+      "hand2/body/meshes/right/r_thumb_middle.STL": "8e9aca1799e172ebead075089eb454dcc2d2940b652a5c528eb2b8197fee59c5",
+      "hand2/body/meshes/right/r_thumb_proximal.STL": "d29a17db5a884412e23cb0a13eb4b096c83a70eb416236a2c84d7e52c4711e71",
+      "hand2/body/meshes/right/r_thumb_proximal_abd.STL": "b4b9defa41d81a996b1b5570a40b8b76c2eac7c97317eb83c37bb9961d3c62d0",
+      "hand2/body/meshes/right/r_thumb_tip.STL": "2361fef54f9b8220aa13dfe611e357b1badc44f32990f2f0654d8d66a997591b",
+      "hand2/body/meshes/right/r_wrist.STL": "bd3e172b3d4b89cc007a3a05dc33ddada268add713156c447bcf1f21f00ba908",
+      "hand2/body/mjcf/left.xml": "291f4ce5b99cd706cedf566678e999f864f17cb21e52b02241a243b6f51301fc",
+      "hand2/body/mjcf/right.xml": "8222c90aac31cfb5d3a42f24b6022eae3d828d21808987a5c8915c4197e18a21",
+      "hand2/body/step/Wuji-Hand2-Adapter-Mount-Beta1.step": "e6d335758a665efbc67f671fc21fbdcb032e7bd34617baba62d2d9f67ddfbd43",
+      "hand2/body/step/Wuji-Hand2-Beta1-left.step": "e91776f401afdf5060bc716d0e90fa7a2430f46ab6c84a9f46af307435efc2d5",
+      "hand2/body/step/Wuji-Hand2-Beta1-right.step": "00459e99df1b1b9a46c19431673e72ea72617709d5529a8809d6b38720b3eb66",
+      "hand2/body/urdf/left-ros.urdf": "848758055d45f48d961df791eeb0826550926f1f30a64daf200719a2a565a3ee",
+      "hand2/body/urdf/left.urdf": "f442069f455f062efdfbd026ab5436b5914d050acead236db018dd6ca37ad4f9",
+      "hand2/body/urdf/right-ros.urdf": "cfe9d839e1eefdde0656001fcf013d2968fb5e4af4ea19080e4c28e8a00cfde8",
+      "hand2/body/urdf/right.urdf": "f890b6f12931be6e526869f569f94049ed931a03878099478933b1d27f1afd1d",
+      "hand/attachment/step/Direct-Adapter-Mount.step": "37dd0fd30ef3d5d59a22a1729e4324fd1af7feb683499d974ef0b6f35782c368"
+    }
+  },
+  "sam2": {
+    "repo": "facebook/sam2.1-hiera-small",
+    "revision": "ee5bba1d82bb8749febdf90f45e84b687142ba03",
+    "files": {
+      "config.json": "97ff9f65b76d107acda4247885f0a5555d0048850ae3c5f97183df289aaecde9",
+      "model.safetensors": "0a4067b11ce1e23d5229203f11c718a823060d15a4b23fa2372a7d4b77cbbc60",
+      "preprocessor_config.json": "6ebf229ee259368ce4a8d4f2fe893a72b053023710853e257253939e601f583d",
+      "processor_config.json": "f8a68e865cfad115c1c2763f3d93eca7b1c622da06da2a9273eb437fb2389b6d"
+    }
+  },
+  "robot": {
+    "files": {
+      "mounts/Forge-WristCamera-Shorten-v2-right.stl": "4e291422096f1f640687c545e7bf66017b1dfe093d87fb1ddb19b2ae21f286b2",
+      "mounts/Forge-WristCamera-Shorten-v2-left.stl": "722286417bf9ebbe9129b2fd5bbbb110576ae11a42a8f0154674dfb0c4af800c",
+      "mounts/WUJIJIII-RealsenseMount.stl": "42c8c839c711aa2de15659a9717213d7f3fbc9fc5e12e6e5c5948664d4be52bb",
+      "mounts/d455_face.stl": "8f369625b2969be97588d2a9146495805763b8b74b85ae9b7f4d59ed2d32e0c1",
+      "mounts/d455_body.stl": "59df8bbd309527fcc8561cd5f561fed7e08fe3fc1406edfebd55edfcc45b7a59",
+      "robot.urdf": "3ec94f3d24c2e434aa992bf93ca0bf9de77ecb38b386434b9c757ba3313ef649"
+    }
+  },
+  "adapters": {
+    "files": {
+      "Wuji-Hand2-Adapter-Mount-Beta1.step.stl": "2a2b6652cfbc3713d939f4d708a5644f52df02eb984006bf7229f1c5f31a767d",
+      "wuji_direct_adapter.stl": "4a5e5495f21d7b345534954559db44de6ab6e02f448532075d71d935eacf1410"
+    }
+  }
+}

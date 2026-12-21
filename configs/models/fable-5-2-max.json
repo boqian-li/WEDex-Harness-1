@@ -1,0 +1,7 @@
+{
+  "provider": "anthropic_messages",
+  "model": "claude-fable-5-2",
+  "effort": "max",
+  "max_output_tokens": 64000,
+  "timeout_s": 1500
+}

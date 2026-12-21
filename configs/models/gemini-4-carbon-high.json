@@ -1,0 +1,7 @@
+{
+  "provider": "gemini",
+  "model": "gemini-4-carbon",
+  "effort": "high",
+  "max_output_tokens": 65536,
+  "timeout_s": 540
+}

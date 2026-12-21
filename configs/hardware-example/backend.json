@@ -1,0 +1,19 @@
+{
+  "max_step_m": 0.03,
+  "max_step_deg": 10.0,
+  "speed_m_s": 0.01,
+  "hand_speed_deg_s": 30.0,
+  "step_mode": "joint",
+  "joint_speed_deg_s": 10.0,
+  "body_floor_m": 0.0,
+  "min_arms_gap_m": 0.005,
+  "min_hand_cross_gap_m": 0.003,
+  "hand_surface_pad_m": 0.002,
+  "min_self_gap_m": 0.0,
+  "min_finger_clearance_m": 0.0005,
+  "refuse_finger_contact": false,
+  "passive_hand_joints": {
+    "left": [],
+    "right": []
+  }
+}

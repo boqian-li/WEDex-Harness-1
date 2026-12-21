@@ -1,0 +1,25 @@
+{
+  "table_z": null,
+  "table_plane": null,
+  "box_min": [
+    null,
+    null,
+    null
+  ],
+  "box_max": [
+    null,
+    null,
+    null
+  ],
+  "tip_floor_m": -0.015,
+  "housing_floor_m": 0.01,
+  "min_hand_gap_m": 0.01,
+  "tcp_floor_m": 0.03,
+  "max_tcp_speed_m_s": 0.06,
+  "max_rot_speed_deg_s": 45.0,
+  "max_finger_speed_deg_s": 150.0,
+  "max_start_jump_m": 0.03,
+  "max_finger_start_jump_deg": 45.0,
+  "max_track_lag_m": 0.08,
+  "max_finger_track_lag_deg": 90.0
+}
