@@ -26,8 +26,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 _LOCAL = Path(__file__).resolve().parents[2] / "assets/local/sam2"
-MODEL = os.environ.get("WE_SAM_MODEL") or str(_LOCAL)
-MODEL_LABEL = "custom" if os.environ.get("WE_SAM_MODEL") else "facebook/sam2.1-hiera-small"
+_CUSTOM_MODEL = os.environ.get("WEDEX_SAM_MODEL") or os.environ.get("WE_SAM_MODEL")
+MODEL = _CUSTOM_MODEL or str(_LOCAL)
+MODEL_LABEL = "custom" if _CUSTOM_MODEL else "facebook/sam2.1-hiera-small"
 _state: dict = {}
 _lock = threading.Lock()
 

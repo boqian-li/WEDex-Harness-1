@@ -5,7 +5,7 @@
   <run>/tools.json           exactly the tool definitions sent
   <run>/model/<seq>_<kind>.json   every request (images replaced by sizes) and response
   <run>/frames/<decision>/   the images the model was shown at that decision + state text
-  <run>/turns.jsonl          one row per decision: calls, results, usage, latency, segment, retries
+  <run>/turns.jsonl          decision records plus separate entries for the opening scan, retries and errors
   <run>/context.jsonl        context events: segment starts (reason), memo versions
   <run>/result.json          outcome category, reasons, totals
 """

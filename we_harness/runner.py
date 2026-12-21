@@ -32,7 +32,7 @@ def build_episode(*, backend: Backend, provider: Provider, task: str, embodiment
     h = read_harness(config)
     if max_decisions is not None:
         if max_decisions < 1:
-            raise ValueError("Expected a positive turn limit")
+            raise ValueError("Expected a positive decision limit")
         h["budget"]["max_decisions"] = min(max_decisions, h["budget"].get("max_decisions") or max_decisions)
     condition, ablation = h["hand_condition"], h.get("ablation")
     if ablation and ablation not in ABLATIONS:

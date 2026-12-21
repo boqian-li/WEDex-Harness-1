@@ -1,6 +1,6 @@
 # Tasks
 
-The benchmark has 33 tasks in seven categories. Each photo shows the starting scene of a recorded trial from the head camera. The model receives only the English instruction. The rubric steps and the success criterion are for the human judge, who marks each step and the final outcome. The 19 core tasks, marked ★, are also used in the ablations and the reasoning-effort experiments. The same text is in [tasks.json](tasks.json), with the Chinese versions of the steps.
+The benchmark has 33 tasks in seven categories. Each photo is the head camera's view of the starting scene in a recorded trial. The model receives only the English instruction; the rubric steps and the success criterion are for the human judge, who marks each step and the final outcome. The 19 core tasks, marked ★, are also used in the ablations and the reasoning-effort experiments. [tasks.json](tasks.json) has the same text, with Chinese versions of the steps.
 
 | ID | Category | Task | Steps | Core |
 |---|---|---|---:|:---:|

@@ -23,7 +23,7 @@ def main():
     parser.add_argument("--harness", type=Path, default=HARNESS_ROOT / "configs/harness.v2.json",
                         help="Harness preset or a local JSON copy")
     models = HARNESS_ROOT / "configs/models"
-    parser.add_argument("--max-decisions", type=int, help="Optional turn limit for a paid simulation")
+    parser.add_argument("--max-decisions", type=int, help="Optional decision limit for a paid simulation")
     parser.add_argument("--model", choices=sorted(p.stem for p in models.glob("*.json")),
                         help="Use a paid model instead of the offline check")
     parser.add_argument("--deployment", type=Path, help="Local client settings")

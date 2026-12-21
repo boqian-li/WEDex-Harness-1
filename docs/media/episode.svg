@@ -69,7 +69,7 @@
   <text x="586" y="253" text-anchor="end" class="label rust">Invalid batch · skip all calls</text>
   <text x="873" y="237" text-anchor="middle" class="label">Tool results</text>
   <rect x="345" y="290" width="471" height="110" rx="16" fill="#19334b"/>
-  <text x="580" y="335" text-anchor="middle" class="title" style="fill:white">Record the turn</text>
+  <text x="580" y="335" text-anchor="middle" class="title" style="fill:white">Record the decision</text>
   <text x="580" y="371" text-anchor="middle" style="font-size:19px;fill:#e1edf7">Save calls, results and the latest memo</text>
   <path class="link" d="M341 345H161q-18 0-18-18V215"/>
   <text x="246" y="329" text-anchor="middle" class="label green">Next observation</text>
