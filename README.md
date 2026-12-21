@@ -1,36 +1,52 @@
 <div align="center">
 
-# WEDex Harness
+<a href="https://worldengine.ai/wedex/"><img src="docs/media/banner.webp" width="100%" alt="WEDex Harness, the harness behind WEDex. Frontier models control two five-fingered hands, on a real robot or in MuJoCo. 7 frontier models, 33 real-world tasks, 4,305 human-judged trials."></a>
 
-**An agent harness that lets frontier models control a bimanual robot with five-fingered hands, in MuJoCo or on real hardware.**
+[Leaderboard](https://worldengine.ai/wedex/) · [Blog](https://worldengine.ai/wedex/analysis/) · [Technical report (coming soon)](#citation) · [Tasks](tasks/README.md) · [Documentation](#documentation)
 
-[![Blog](https://img.shields.io/badge/Blog-worldengine.ai%2Fwedex-1A5FB4)](https://worldengine.ai/wedex/)
-[![arXiv](https://img.shields.io/badge/arXiv-coming_soon-B31B1B?logo=arxiv&logoColor=white)](#-citation)
+[![Leaderboard](https://img.shields.io/badge/Leaderboard-worldengine.ai%2Fwedex-1A5FB4)](https://worldengine.ai/wedex/)
+[![arXiv](https://img.shields.io/badge/arXiv-coming_soon-B31B1B?logo=arxiv&logoColor=white)](#citation)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![MuJoCo](https://img.shields.io/badge/Simulation-MuJoCo-2E7D6B)](#1-run-the-keyboard-demo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6A655D)](LICENSE)
 
-<a href="https://worldengine.ai/wedex/"><img src="docs/media/demo.gif" width="100%" alt="Scenes from the short film on the real robot: unscrewing a light bulb, dropping coins into a bank, serving bread with tongs, clicking a pen one-handed, folding a towel, tying a knot and writing Hi on a whiteboard"></a>
+<a href="https://worldengine.ai/wedex/analysis/#demo"><img src="docs/media/demo.gif" width="100%" alt="Scenes from the short film on the real robot: unscrewing a light bulb, dropping coins into a bank, serving bread with tongs, clicking a pen one-handed, folding a towel, tying a knot and writing Hi on a whiteboard"></a>
 
-Clips from our short film <i>Who Am I?</i> · <a href="https://worldengine.ai/wedex/">Watch the full film</a>
+Clips from our short film <i>Who Am I?</i> · <a href="https://worldengine.ai/wedex/analysis/#demo">Watch the full film</a>
 
 </div>
 
 This is the harness behind [WEDex](https://worldengine.ai/wedex/), in which seven frontier models attempted [33 tasks](tasks/README.md) on a real robot, from putting fruit into a bowl to tying a knot. At each decision the model sees three camera images and a state report, and replies with tool calls that locate points, move the arms and shape the hands. You can run the harness in MuJoCo, try it with your own model and connect it to your own robot.
 
-## 🏆 Results
+## <img src="docs/media/fluent/sparkles.svg" width="30" height="24" alt="">Highlights
 
-| Model | Success rate | Step completion | Tasks solved |
-|---|---:|---:|---:|
-| GPT-6.3 Astra | **45.2%** | **61.5%** | **22** / 33 |
-| GPT-6.2 Astra | 35.5% | 49.9% | 21 / 33 |
-| GPT-6.2 Sol | 20.3% | 39.5% | 14 / 33 |
-| Claude Fable 5.2 | 17.9% | 32.9% | 12 / 33 |
-| Gemini 4 Neon | 15.5% | 33.5% | 11 / 33 |
-| Claude Opus 5.5 | 9.1% | 20.6% | 9 / 33 |
-| Gemini 4 Carbon | 4.8% | 18.3% | 3 / 33 |
+- <img src="docs/media/fluent/robot.svg" width="20" height="20" alt=""> **Tested on a real robot.** Seven frontier models attempted 33 everyday tasks with two arms and two five-fingered hands, in 4,305 trials, each scored step by step by a human judge.
+- <img src="docs/media/fluent/brain.svg" width="20" height="20" alt=""> **One harness for every model.** GPT, Claude and Gemini models get the same system prompt, tools and observations, and are called through their APIs, with no coding agent in between.
+- <img src="docs/media/fluent/raised-hand.svg" width="20" height="20" alt=""> **Tools, not skills.** The 15 tools work at the level of hand targets, postures and joint angles. There are no built-in skills and no code execution, so the model chooses every motion, and the harness checks each one before it runs.
+- <img src="docs/media/fluent/hammer-and-wrench.svg" width="20" height="20" alt=""> **Start without a robot.** The keyboard demo runs in MuJoCo with no robot and no API key. To use hardware, connect your controller through a Python adapter.
 
-Each model ran 10 trials of every task on the real robot, with the full harness and high reasoning effort. Step completion is the share of rubric steps completed, and a task counts as solved if at least one of its trials succeeds. The [blog](https://worldengine.ai/wedex/) has the full results, the ablations and trial videos.
+## <img src="docs/media/fluent/trophy.svg" width="30" height="24" alt="">Results
 
-## 🚀 Quick start
+<a href="https://worldengine.ai/wedex/"><img src="docs/media/results.png" width="100%" alt="Results with the full harness. Success rate, step completion, tasks solved at least once and in all ten trials: GPT-6.3 Astra 45.2%, 61.5%, 22, 5; GPT-6.2 Astra 35.5%, 49.9%, 21, 3; GPT-6.2 Sol 20.3%, 39.5%, 14, 1; Claude Fable 5.2 17.9%, 32.9%, 12, 2; Gemini 4 Neon 15.5%, 33.5%, 11, 1; Claude Opus 5.5 9.1%, 20.6%, 9, 1; Gemini 4 Carbon 4.8%, 18.3%, 3, 1."></a>
+
+Each model ran 10 trials of every task on the real robot, with the full harness and high reasoning effort. Step completion is the share of rubric steps completed, and a task counts as solved if at least one of its trials succeeds. The [leaderboard](https://worldengine.ai/wedex/) adds confidence intervals, costs, the ablations and trial videos.
+
+<details>
+<summary>Results as a table</summary>
+
+| Model | Success rate | Step completion | Tasks solved | All 10 trials |
+|---|---:|---:|---:|---:|
+| GPT-6.3 Astra | **45.2%** | **61.5%** | **22** / 33 | **5** |
+| GPT-6.2 Astra | 35.5% | 49.9% | 21 / 33 | 3 |
+| GPT-6.2 Sol | 20.3% | 39.5% | 14 / 33 | 1 |
+| Claude Fable 5.2 | 17.9% | 32.9% | 12 / 33 | 2 |
+| Gemini 4 Neon | 15.5% | 33.5% | 11 / 33 | 1 |
+| Claude Opus 5.5 | 9.1% | 20.6% | 9 / 33 | 1 |
+| Gemini 4 Carbon | 4.8% | 18.3% | 3 / 33 | 1 |
+
+</details>
+
+## <img src="docs/media/fluent/rocket.svg" width="30" height="24" alt="">Quick start
 
 ### 1. Run the keyboard demo
 
@@ -81,11 +97,13 @@ To run on hardware, write a Python adapter for your controller and supply the dr
 > [!WARNING]
 > Before enabling motion, verify the [hardware safeguards](docs/backend.md#hardware-safety). Your controller must enforce its own limits and protective stops, independently of the harness. Keep an operator at the emergency stop during every physical trial.
 
-## 🧠 How it works
+## <img src="docs/media/fluent/gear.svg" width="30" height="24" alt="">How it works
 
-Each decision starts with the robot state, images from the head camera and both wrist cameras, and the results of the previous decision. The model replies with up to six tool calls, of which at most one may move the robot. The harness validates the calls, runs them in order and reports what happened.
+<img src="docs/media/how-it-works.webp" width="100%" alt="One decision. See: the model receives three RGB images (head and both wrists) and a text state report. The harness uses depth from the head camera for 3D measurements. Decide: the model replies with one to six tool calls, at most one of them a motion, for example move_palm for the right hand. Guard: the harness checks for collisions, joint limits, reach and workspace limits. It blocks motions that violate safety limits. Act: the harness runs the calls in order and reports what it measured. The robot has two 7-joint arms, five-fingered hands with 20 joints each, a head camera with depth and a camera on each wrist, and also runs in MuJoCo.">
 
-In one decision, for example, the model can locate a key, save the melody to its memo and move a fingertip to the key; the harness then reports where the finger actually stopped. See [how the harness works](docs/harness.md) for the full decision loop.
+*A real decision: GPT-6.3 Astra lowers the bread toward the plate while serving bread with tongs. The images, reply and report come from the trial, with cuts marked [...].*
+
+The harness validates the calls before it runs any of them, then runs them in order and reports what happened. In one decision, for example, the model can locate a key, save the melody to its memo and move a fingertip to the key; the harness then reports where the finger actually stopped. See [how the harness works](docs/harness.md) for the full decision loop.
 
 ### The 15 tools
 
@@ -107,13 +125,25 @@ The **full harness** gives the model preset hand postures, depth and calibrated 
 
 The full harness is the default. To run an ablation, add its [preset](docs/configuration.md) to a model run, for example `--harness configs/harness.v2-no-depth.json`. The scripted player and the tool tour always use the full harness.
 
-## 🧩 Tasks and scoring
+## <img src="docs/media/fluent/brain.svg" width="30" height="24" alt="">Supported models
+
+| Provider | Models in the benchmark | Clients |
+|---|---|---|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/openai-dark.svg"><img src="docs/media/logos/openai.svg" width="18" height="18" alt=""></picture>&nbsp; OpenAI | GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol | OpenAI Responses |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/anthropic-dark.svg"><img src="docs/media/logos/anthropic.svg" width="18" height="18" alt=""></picture>&nbsp; Anthropic | Claude Fable 5.2, Claude Opus 5.5 | Anthropic Messages, Amazon Bedrock |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/gemini-dark.svg"><img src="docs/media/logos/gemini.svg" width="18" height="18" alt=""></picture>&nbsp; Google | Gemini 4 Neon, Gemini 4 Carbon | Gemini API, Vertex AI |
+
+See [model settings](docs/models.md) for the presets, request limits, credentials and protocol checks.
+
+## <img src="docs/media/fluent/puzzle-piece.svg" width="30" height="24" alt="">Tasks and scoring
+
+<a href="tasks/README.md"><img src="docs/media/tasks.webp" width="100%" alt="The starting scenes of the 33 tasks, grouped into seven categories: basic manipulation, precise placement, tool use, in-hand manipulation, bimanual coordination, perception and reasoning, and long-horizon tasks. A star marks the 19 core tasks."></a>
 
 Each of the [33 tasks](tasks/README.md) has a photo of its starting scene, the instruction given to the model and a rubric of steps. ★ marks the 19 core tasks used in the [ablations](#harness-ablations). The keyboard demo is a separate simulated task that is scored automatically.
 
 After a physical trial, review the saved frames, mark each rubric step and the final outcome in `label.json`, then [update the metrics and compare runs](docs/metrics.md#review-a-physical-run). Run directories contain images, prompts and model replies, so keep them private.
 
-## 📚 Documentation
+## <img src="docs/media/fluent/books.svg" width="30" height="24" alt="">Documentation
 
 | Guide | Contents |
 |---|---|
@@ -126,7 +156,7 @@ After a physical trial, review the saved frames, mark each rubric step and the f
 | [Set up a physical robot](configs/hardware-example/README.md) | Station files, table and depth fitting, hand mounts and joint corrections |
 | [Keyboard recordings](examples/keyboard/README.md) | The three recorded runs and how to reproduce them |
 
-## 📝 Citation
+## <img src="docs/media/fluent/memo.svg" width="30" height="24" alt="">Citation
 
 If you use WEDex or this harness, please cite:
 
@@ -141,6 +171,6 @@ If you use WEDex or this harness, please cite:
 
 We will replace this entry with the arXiv reference once the paper is public.
 
-## 📄 License
+## <img src="docs/media/fluent/scroll.svg" width="30" height="24" alt="">License
 
 WEDex Harness is released under the [MIT License](LICENSE). Files downloaded by the installer, such as the robot meshes, the SAM 2.1 weights and the Wuji SDK, remain under their publishers' terms.
