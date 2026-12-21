@@ -82,6 +82,16 @@ BUDGET_LINE_TIME_ONLY = ("- You have {max_minutes} minutes and no limit on the n
                          "hard: when it passes, a reply still on its way is dropped and no further call starts.")
 
 
+def _fingertip_rule(rules: dict[str, Any]) -> str:
+    floor = rules.get("fingertip_min_height_over_table_m", 0)
+    if floor > 0:
+        return f"- Each fingertip stays at least {floor * 100:.12g} cm above the table surface."
+    if floor < 0 and not rules.get("fingertips_may_not_go_below_table"):
+        return (f"- A fingertip may go at most {-floor * 100:.12g} cm below the table surface "
+                "as computed from the joints (pressing on the table); deeper is refused.")
+    return "- No fingertip may go below the table surface."
+
+
 def system_prompt(template: Path, embodiment: dict[str, Any], library, condition: str,
                   max_decisions: int | None, max_minutes: float, max_output_tokens: int | None = None,
                   ablation: str | None = None, *, cartesian=False, actions=None,
@@ -98,25 +108,22 @@ def system_prompt(template: Path, embodiment: dict[str, Any], library, condition
     box = embodiment["arms"]["workspace_box_m"]
     r = embodiment["rules"]
     rules = [f"- Each hand's TCP stays inside x {box['min'][0]}..{box['max'][0]}, y {box['min'][1]}..{box['max'][1]}, z {box['min'][2]}..{box['max'][2]} m.",
-             ("- No fingertip may go below the table surface." if r.get("fingertips_may_not_go_below_table") else
-              f"- A fingertip may go at most {-r['fingertip_min_height_over_table_m'] * 100:.1f} cm below the table surface "
-              "as computed from the joints (pressing on the table); deeper is refused."
-              if r.get("fingertip_min_height_over_table_m", 0) < 0 else "- No fingertip may go below the table surface."),
-             f"- Each wrist camera's optical centre stays at least {r['wrist_camera_min_height_over_table_m'] * 100:.1f} cm above the table.",
+             _fingertip_rule(r),
+             f"- Each wrist camera's optical centre stays at least {r['wrist_camera_min_height_over_table_m'] * 100:.12g} cm above the table.",
              *([("- Arms, wrist cameras (mount and housing) and palms may touch the table but go no lower"
-                 if abs(r["body_min_height_over_table_m"]) < 1e-9 else
+                 if r["body_min_height_over_table_m"] == 0 else
                  f"- No part of an arm, wrist camera (mount and housing) or palm may go below "
-                 f"{r['body_min_height_over_table_m'] * 100:.1f} cm over the table")
+                 f"{r['body_min_height_over_table_m'] * 100:.12g} cm over the table")
                 + " (fingers excepted, see above); the state "
                 "reports each side's lowest such part. With the palm facing down the wrist camera mount is often lower "
                 "than the fingertips."] if "body_min_height_over_table_m" in r else []),
-             f"- The two hands' fingertip and wrist points stay at least {r['hands_min_gap_m'] * 100:.0f} cm apart. On the "
+             f"- The two hands' fingertip and wrist points stay at least {r['hands_min_gap_m'] * 100:.12g} cm apart. On the "
              "parts' shapes, checked before each step: "
-             + (f"a hand (palm or finger) keeps at least {r['hand_cross_gap_m'] * 1000:.0f} mm from anything of the other side, "
-                f"and the arms, adapters and wrist cameras of the two sides keep at least {r['arm_cross_gap_m'] * 1000:.0f} mm "
+             + (f"a hand (palm or finger) keeps at least {r['hand_cross_gap_m'] * 1000:.12g} mm from anything of the other side, "
+                f"and the arms, adapters and wrist cameras of the two sides keep at least {r['arm_cross_gap_m'] * 1000:.12g} mm "
                 if "hand_cross_gap_m" in r else "no part of one side may touch any part of the other ")
              + "(the state reports how close the two sides' closest parts are).",
-             f"- The arm moves at most {r['max_tcp_speed_m_s'] * 100:.0f} cm/s; a long move takes time but counts as one decision.",
+             f"- The arm moves at most {r['max_tcp_speed_m_s'] * 100:.12g} cm/s; a long move takes time but counts as one decision.",
              "- " + r["note"] + "."]
     if condition == "gripper":
         from we_robot.hands.gripper import Gripper

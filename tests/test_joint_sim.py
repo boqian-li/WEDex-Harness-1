@@ -62,6 +62,28 @@ def test_reference_hand_facts_follow_the_configuration(robot):
     assert all(fact not in text for fact in facts)
 
 
+def test_prompt_tracks_safety_envelope(robot, tmp_path):
+    robot.envelope.update(max_tcp_speed_m_s=.005, min_hand_gap_m=.012, housing_floor_m=.0105)
+    robot.min_hand_cross_gap_m = .0025
+    robot.min_arms_gap_m = .0055
+    robot.body_floor_m = .0035
+    for floor, expected in [
+        (.003, "Each fingertip stays at least 0.3 cm above the table surface"),
+        (0, "No fingertip may go below the table surface"),
+        (-.015, "A fingertip may go at most 1.5 cm below the table surface"),
+    ]:
+        robot.envelope["tip_floor_m"] = floor
+        ep = build_episode(backend=robot, provider=Scripted([]), task=robot.keys.task,
+                           embodiment=robot.embodiment, output=tmp_path/str(floor), mode="observation")
+        assert "moves at most 0.5 cm/s" in ep.system
+        assert "stay at least 1.2 cm apart" in ep.system
+        assert "keeps at least 2.5 mm" in ep.system
+        assert "keep at least 5.5 mm" in ep.system
+        assert "optical centre stays at least 1.05 cm" in ep.system
+        assert "palm may go below 0.35 cm" in ep.system
+        assert expected in ep.system
+
+
 def test_full_tools(robot, tmp_path):
     ep = build_episode(backend=robot, provider=Scripted([], max_output_tokens=32000), task=robot.keys.task,
                        embodiment=robot.embodiment, output=tmp_path/"full")
