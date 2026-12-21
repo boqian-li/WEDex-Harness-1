@@ -3,8 +3,7 @@
 On each wrist image, for that camera's own hand: the current posture's reference point (a ring), for a posture with
 contact points (the pinches, lateral, tripod, quadpod, palmar, disk) each contact point and, for the
 contact postures, the line from the thumb's point to the opposing points' centre (the grasp axis), and a 1 cm scale bar at the reference point's
-distance from the camera. Positions come from the hand's kinematics and the hand-eye calibration, so they are off
-by a few millimetres (stated in the prompt). Facts only: where the hand's own points are in the image.
+distance from the camera. Mark placement depends on the hand's kinematics and the hand-eye calibration.
 The raw images are kept in the evidence next to the marked ones.
 """
 

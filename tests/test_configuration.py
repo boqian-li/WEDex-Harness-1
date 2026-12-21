@@ -131,6 +131,20 @@ def test_model_sees_action_overrides(tmp_path, ablation):
                 assert value in desc
 
 
+@pytest.mark.parametrize("floor", [.0035, 0., -.015])
+def test_closing_limit_uses_signed_table_height(floor):
+    from types import SimpleNamespace
+    from we_harness.actions import Executor
+
+    snap = SimpleNamespace(tcp_p={"right": (0., 0., .1)}, tcp_q={"right": (1., 0., 0., 0.)})
+    heights = [("index_tip", floor + .001), ("thumb_tip", floor - .001)]
+    backend = SimpleNamespace(finger_over_table=lambda side, commands: heights)
+    ex = SimpleNamespace(cfg=ActionConfig(shape_tip_floor_m=floor), backend=backend)
+    result = Executor._closing_floor(ex, "right", snap, "pinch_pad_tip", 10., 5., lambda v: v, samples=1)
+    assert result["target"] == 10.
+    assert f"{floor * 100:g} cm relative to the table" in result["facts"]["target_limited"]
+
+
 def test_hardware_checker():
     from types import SimpleNamespace
     from we_harness.actions import Executor

@@ -120,9 +120,9 @@ class SceneTools:
 
     def _flat_geometry(self, snap, dep, mask, cam, tf) -> tuple[dict, dict, np.ndarray] | None:
         """B: an object whose top is under FLAT_TOP_M over the table (a lid, a coaster, a sheet) is
-        measured from its mask's outline, not its depth points (an 8 mm lid's points lie within the table's depth
-        noise; most were cut as table and its extents came out a third to a half too small). None: not flat, or no
-        outline. q also says whether the depth shows it raised over the table around it (`raised`, for scan_scene)."""
+        measured from its mask's outline because filtering out table points can also remove parts of a flat
+        object. None: not flat, or no outline. q also says whether the depth shows it raised over the table
+        around it (`raised`, for scan_scene)."""
         from we_harness import shape
 
         if int(np.asarray(mask, bool).sum()) < FLAT_MIN_PX:
@@ -733,7 +733,7 @@ class SceneTools:
             pk = _project(cam, np.c_[hm.xc[pi], hm.yc[pj], tf(hm.xc[pi], hm.yc[pj]) + hm.top[pi, pj] - 0.005])
             good = np.isfinite(pk).all(1) & (pk[:, 0] >= 0) & (pk[:, 0] < cam.width) & (pk[:, 1] >= 0) & (pk[:, 1] < cam.height)
             prompts = [q.tolist() for q in pk[good]] + prompts
-        # flat things (a lid, a coaster; an 8 mm lid had no prompt): surfaces just over the table, too
+        # flat things (a lid, a coaster): surfaces just over the table, too
         # low for `cand`, where many cells of a 12.5 mm window are over it (depth noise alone lifts scattered cells);
         # one prompt per such patch, before the grid's
         low = hm.visible & (np.nan_to_num(hm.top) > 0) & ~cand
@@ -1084,7 +1084,7 @@ def _direction_quality(mask, n_points: int, geo: dict, robot_mask=None, min_px: 
         pass
     if not why:
         return True, None
-    return False, ("the axes and the yaw may be off by tens of degrees (the centre is less affected): " + "; ".join(why)
+    return False, ("the axes and yaw may be unreliable: " + "; ".join(why)
                    + "; measure it again with more of it in view, or from another camera")
 
 
@@ -1217,7 +1217,7 @@ def _small_object_note(geo: dict) -> str | None:
     if max(ext) >= 0.03:
         return None
     return (f"a small object (about {100 * max(ext):.1f} cm): the head camera sees it with few pixels and depth points, "
-            f"some of which may lie on the table around it, so its centre here can be off by 1-1.5 cm; two wrist-camera "
+            "some of which may lie on the table and shift the estimated centre. Two wrist-camera "
             f"views (measure_object in a wrist camera, under the same name, from hand positions at least 3 cm apart) "
             f"measure it from close up")
 

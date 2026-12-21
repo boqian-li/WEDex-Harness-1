@@ -214,8 +214,8 @@ PROMPT_EDITS: dict[str, list[tuple]] = {
         ("cut", "- The clearance report includes something carried", "- The whole hand moves"),
         ("swap", "The clearance report covers all of them; the state gives what is closest to each hand now, its lowest "
                  "fingertip", "The state gives each hand's lowest fingertip"),
-        ("swap", "`locate` in ego_camera alone reads the depth under the pixel", "`locate` with two cameras"),
-        ("cut", " (accurate to a few millimetres on matte surfaces;", " needs the SAME physical point in both images"),
+        ("cut", "`locate` in ego_camera alone reads the depth under the pixel", "With two cameras it needs the SAME physical point"),
+        ("swap", "With two cameras it needs the SAME physical point", "`locate` with two cameras needs the SAME physical point"),
         ("cut", "- `measure_object` also works in a wrist camera", "- A refused motion"),
     ],
 }
@@ -230,13 +230,13 @@ PROMPT_EDITS["no_calibration"] = PROMPT_EDITS["no_depth"] + [
     ("swap", "absolute (`to`), a located point (`to_point`, plus an offset `by`) or relative (`by`)",
      "absolute (`to`) or relative (`by`)"),
     ("swap", "(absolute, a located point plus an offset, or relative)", "(absolute or relative)"),
-    ("cut", "`locate` with two cameras needs the SAME physical point in both images:",
+    ("cut", "`locate` with two cameras needs the SAME physical point",
      "The wrist cameras see the hand's surroundings close up."),
 ]
 
 #: no_calibration: the embodiment facts without what rests on the calibration (deletions inside a fact; a fact that
 #: is about located points only goes): each camera's model, resolution and mounting offset, and the measured
-#: located-point-to-fingertip chain (its last clause, the arm's own accuracy, stays)
+#: located-point-to-fingertip chain (its last clause on arm tracking stays)
 _CAMERA_SPEC = re.compile(r"^.*?\b\d{3,4}x\d{3,4}\b,?\s*")       # "RealSense D455 colour, 640x480, " / "UVC 1280x720 "
 _CAMERA_OFFSET = re.compile(r", about [\d.]+ cm beside the TCP")
 _LOCATED_CHAIN = re.compile(r"from a located point to a fingertip moved there, .*?\)[.;] ", re.I)

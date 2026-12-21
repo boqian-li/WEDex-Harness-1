@@ -46,7 +46,7 @@ class ActionConfig:
                                        # close still has steps large enough to tell a stop from free closing)
     max_close_steps: int = 25
     stopped_short_mm: float = 12.0     # no stop seen but the fingers end this far wider than commanded: treated
-                                       # as contact (free-closing lag can span several millimetres)
+                                       # as contact (allow for lag during free closing)
     contact_progress_mm: float = 1.5   # a step that closes less than this while the command closed more than
     contact_command_mm: float = 3.0    # ... this counts as the fingers having stopped (contact)
     contact_confirm_steps: int = 2     # a stop counts only when this many steps in a
@@ -73,7 +73,6 @@ class ActionConfig:
     refuse_finger_contact: bool = False  # Report finger proximity by default.
                                          # Meshes can come within 2 mm of each other at rest.
     blocked_gap_deg: float = 6.0       # fingers_before_after: a finger this far off its command is said to be held back
-                                       # (the glove's tension alone leaves 2-3 deg)
     until_blocked_ratio: float = 0.5   # move_palm until_blocked_mm: a step whose measured progress along the way is less
                                        # than this share of the commanded distance is a candidate for contact.
     max_off_line_m: float = 0.03       # a planned path whose reference point leaves its straight way by more than this
@@ -85,7 +84,7 @@ class ActionConfig:
                                        # while it stands more than a closing step wider than commanded, is all fingers
                                        # stopped, even if individual fingers still move slightly.
     plateau_share: float = 0.15        # wraps / closure: the same with the measured posture value, this share of a step
-    # A compliant object can slow a finger gradually. Check for growing lag in the main flexion joints (thumb cmc_flex, mcp, ip and finger mcp_flex, pip, dip) over contact_confirm_steps. Require contact_lag_deg, a step increase of contact_lag_grow_deg and less than contact_follow_share of the commanded travel. Glove tension alone can cause a steady lag of 2–3 degrees, or 5–8 degrees at the thumb.
+    # A compliant object can slow a finger gradually. Check for growing lag in the main flexion joints (thumb cmc_flex, mcp, ip and finger mcp_flex, pip, dip) over contact_confirm_steps. Require contact_lag_deg, a step increase of contact_lag_grow_deg and less than contact_follow_share of the commanded travel.
     contact_lag_deg: float = 6.0
     thumb_stage_step: float = 0.05     # hook thumb stage after the fingers stopped: closure per thumb step
     contact_lag_grow_deg: float = 0.5   # (wraps command 1-3 deg a step: a finger creeping at half of it grows ~1 deg)
@@ -529,10 +528,9 @@ class Executor(SceneTools, PathTools):
                 if dm:
                     parts.append("measured " + ", ".join(f"{short(j)} {m0[j]:.0f}->{m1[j]:.0f}" for j in dm))
                 gap = float(np.abs(c1[list(sl)] - m1[list(sl)]).max())
-                # Glove tension alone can account for a few degrees of lag.
                 parts.append(f"now {gap:.0f} deg from its command" + (
                     " (something holds it back: it keeps pushing toward the command)" if gap > self.cfg.blocked_gap_deg
-                    else " (a few degrees off; the glove's tension alone gives up to about 4)" if gap > 3.0 else ""))
+                    else " (tracking lag alone can cause a gap)" if gap > 3.0 else ""))
                 # A finger that catches up to an unchanged command may have lost contact.
                 gap0 = float(np.abs(c0[list(sl)] - m0[list(sl)]).max())
                 c_same = float(np.abs(c1[list(sl)] - c0[list(sl)]).max()) <= 0.5
@@ -840,8 +838,8 @@ class Executor(SceneTools, PathTools):
         if h < -0.003:
             notes.append(f"the point is {-100 * h:.1f} cm below the table surface, which no object can be")
         elif h < 0.004:
-            notes.append("the point is at the table surface: the depth sees the table here (something thinner than "
-                         "about 1 cm, or a pixel just off the object, does not show in depth)")
+            notes.append("the point is near the table surface. The camera may be seeing the table if the object is "
+                         "thin or the pixel is just outside its outline")
         if notes:
             rep["depth_warning"] = "; ".join(notes) + (
                 " (a pixel well inside the object, or two cameras, measures it better; for a small object, two views from "
@@ -1961,16 +1959,16 @@ class Executor(SceneTools, PathTools):
         problems = []
         if low_tip[0] < self.cfg.shape_tip_floor_m:
             problems.append(f"a fingertip would come to {low_tip[0] * 100:.1f} cm over the table ({low_tip[1]:.0%} of the arm motion; "
-                            f"floor {self.cfg.shape_tip_floor_m * 100:.1f} cm): raise the hand by at least "
+                            f"floor {self.cfg.shape_tip_floor_m * 100:.12g} cm): raise the hand by at least "
                             f"{(self.cfg.shape_tip_floor_m - low_tip[0]) * 100 + 0.5:.1f} cm first")
         if cam is not None and low_cam[0] < self.cfg.shape_camera_floor_m:
             problems.append(f"the {side} wrist camera would come to {low_cam[0] * 100:.1f} cm over the table "
-                            f"(floor {self.cfg.shape_camera_floor_m * 100:.1f} cm): raise the hand first")
+                            f"(floor {self.cfg.shape_camera_floor_m * 100:.12g} cm): raise the hand first")
         warnings = []
         if not problems and low_tip[0] < 0.0:
             # Warn when fingertips would dip below the table, even within the allowed floor margin.
             warnings.append(f"a fingertip would come to {low_tip[0] * 100:.1f} cm, below the table surface, at {low_tip[1]:.0%} "
-                            f"of the change (allowed down to {self.cfg.shape_tip_floor_m * 100:.1f} cm): it would press on "
+                            f"of the change (allowed down to {self.cfg.shape_tip_floor_m * 100:.12g} cm): it would press on "
                             f"the table on the way; {-low_tip[0] * 100 + 0.3:.1f} cm higher keeps every fingertip above it")
         if not route.ok:
             msg = f"no finger route without fingers touching each other ({route.route}; {route.clearance_m * 1000:.1f} mm)"
@@ -2819,7 +2817,7 @@ class Executor(SceneTools, PathTools):
                 moved = float(np.abs(dm).max())
                 lag = float(np.abs(qc[:4] - m)[flex].max())
                 follow = float(dm @ dc / (dc @ dc)) if float(dc @ dc) > 1e-9 else 1.0
-                # the fingers' lag rule, the lag growth included (a free thumb lags 5-8 deg)
+                # Require increasing lag to distinguish resistance from steady tracking error.
                 lag_hit = (lag >= self.cfg.contact_lag_deg and lag - lag_prev >= self.cfg.contact_lag_grow_deg
                            and follow < self.cfg.contact_follow_share)
                 travel_hit = moved < self.cfg.stall_ratio * commanded
@@ -3023,9 +3021,8 @@ class Executor(SceneTools, PathTools):
         wrap_note = None
         if contact is None and p.param == "diameter_mm" and d_obj is not None and hold is not None and hold >= d_obj - 2.0:
             wrap_note = (f"the closing ended at {hold:g} mm, the object's diameter as given ({d_obj:g} mm): the fingers of a "
-                         f"wrap closed to the object's own diameter come just onto its surface (on the hand model; the "
-                         f"gloves and the measurement add a few mm), so none is held back enough to be judged stopped and "
-                         f"no squeeze follows; a finger is judged stopped when the target lies inside the surface it meets")
+                         "wrap may just reach the surface at that setting. The closing did not meet the stop criteria, "
+                         "so no squeeze followed.")
         try:
             facts = self._finger_facts(side, posture, snap, offs)
         except Exception as e:  # noqa: BLE001 - facts are information; the close itself stands
@@ -3105,14 +3102,13 @@ class Executor(SceneTools, PathTools):
         if below:
             i = below[0]
             if i == 0:
-                out["refuse"] = (f"the {facts['lowest_finger_part_over_table_cm']['part']} is already "
-                                 f"{z[0] * 100:.1f} cm over the table, below the floor ({floor * 100:.1f} cm): raise the "
-                                 f"hand before closing")
+                out["refuse"] = (f"the {str(lows[0][1]).replace('_', ' ')} starts at {z[0] * 100:.12g} cm relative to the "
+                                 f"table, below the minimum of {floor * 100:.12g} cm. Raise the hand before closing.")
                 return out
             out["target"] = float(vals[i - 1])
             facts["target_limited"] = (f"closing on past {vals[i - 1]:.1f} would take the {str(lows[i][1]).replace('_', ' ')} "
-                                       f"below the floor ({floor * 100:.1f} cm under the table surface); the closing goes "
-                                       f"at most to {vals[i - 1]:.1f}")
+                                       f"below the minimum height of {floor * 100:.12g} cm relative to the table. "
+                                       f"Closing is limited to {vals[i - 1]:.1f}.")
         under = [i for i, x in enumerate(z) if x < 0.0]
         if under:
             i = under[0]
@@ -3184,8 +3180,7 @@ class Executor(SceneTools, PathTools):
             o = self.state.objects[oid]
             since = self.state.motions - int(o.get("motions_at", self.state.motions))
             about = (f"distances to the surface of `{self.object_words(oid)}` the camera measured at decision "
-                     f"{o.get('measured_at')} ({since} motion{'s' if since != 1 else ''} ago; only the side it saw; "
-                     f"about 5 mm)")
+                     f"{o.get('measured_at')} ({since} motion{'s' if since != 1 else ''} ago, visible side only)")
             if contact_post:
                 opp = [f for f in self.contact_fingers(posture) if f != "thumb"]
                 a = g.to_base(snap, side, np.asarray(c["points"]["thumb"], float))

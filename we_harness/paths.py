@@ -728,7 +728,7 @@ class PathTools:
                 return {"ok": False, "error": f"give {target_words(getattr(self, 'ablation', None))} (or only a turn: rotate_deg / orient)"}
             a["by"] = [0.0, 0.0, 0.0]
         # a relative move builds on the previous move's target when that one arrived and nothing moved since, so the
-        # arm's few-mm holding error does not add up over small moves (3-4 mm per step, 9 mm in all)
+        # arm's holding error does not accumulate over small moves.
         g_by = g0
         if a.get("by") is not None and a.get("to") is None and a.get("to_point") is None:
             g_by, by_note = self._by_base(side, a, g0, ref_label)
