@@ -36,10 +36,9 @@ Each model gets 10 trials per task on hardware with the full harness and high re
 
 Each turn starts with the robot’s state, images from the head and both wrists, and the previous turn’s results. The model can make up to six tool calls. Only one call can move the robot.
 
-For example, the model can locate a key, save the melody and move a fingertip toward the key in one turn. The [harness](docs/harness.md) checks the calls, runs them in order and reports where the finger stopped.
+For example, the model can locate a key, save the melody and move a fingertip toward the key in one turn. The harness checks the calls, runs them in order and reports where the finger stopped. [See the decision loop in detail](docs/harness.md).
 
-<details>
-<summary>Explore all 15 tools</summary>
+### The 15 tools
 
 | Tools | What they do |
 |---|---|
@@ -48,10 +47,6 @@ For example, the model can locate a key, save the melody and move a fingertip to
 | `set_hand_shape`, `close_hand`, `set_hand_joints`, `move_fingertip` | Choose a [hand posture](prompts/postures_v3.jpg), close the hand, set finger joints or move a fingertip. |
 | `note`, `recall`, `posture_sheet` | Save a memo, retrieve earlier images or view a posture drawing. |
 | `done`, `give_up` | Claim success or explain why the task cannot be completed. |
-
-[System prompt](prompts/system.v4.md) · [Tool definitions](we_harness/tools.py)
-
-</details>
 
 ### Harness ablations
 
@@ -65,7 +60,7 @@ The full harness is the default. To [switch presets](docs/configuration.md), add
 
 ## 1. Run the keyboard demo
 
-This [scripted demo](examples/keyboard/README.md) runs locally without a robot or API key. The script reads four colored lights, plays the melody from memory, then presses the two outer keys together and lifts both fingers.
+The demo runs locally without a robot or API key. [Watch the scripted run](examples/keyboard/script.mp4) to see how the robot reads four colored lights, plays the melody from memory, then presses the two outer keys together and lifts both fingers.
 
 You’ll need [uv](https://docs.astral.sh/uv/), Python 3.11 or later and an OpenGL runtime (EGL on headless Linux). For video, install FFmpeg with libx264 and AAC.
 
@@ -81,7 +76,9 @@ Watch `outputs/keys/keyboard.mp4` and check for `"ok": true` in `outputs/keys/si
 
 ## 2. Run with your own model
 
-After step 1, let a model play the same keyboard. This Bash example asks for your OpenAI API key without displaying it. It checks GPT-6.3 Astra’s tool use and starts the demo if the check passes. Both steps use paid requests. For Claude or Gemini, see [model setup](docs/models.md#choose-a-client).
+After step 1, let a model choose its own moves. Watch [Astra 6.3 play the keyboard](examples/keyboard/astra63-free.mp4) or see how it uses more tools in a [guided run](examples/keyboard/astra63-tour.mp4). The [three-camera replay](examples/keyboard/views.mp4) pairs each observation from the guided run with the calls the model made next.
+
+This Bash example prompts for your OpenAI API key without displaying it. It checks GPT-6.3 Astra’s tool use and starts free play if the check passes. Both steps use paid requests. For Claude or Gemini, see [model setup](docs/models.md#choose-a-client).
 
 ```bash
 (
@@ -96,7 +93,7 @@ After step 1, let a model play the same keyboard. This Bash example asks for you
 
 Watch `outputs/free/keyboard.mp4`. In `outputs/free/simulation.json`, `task_success` tells you whether the model played the sequence correctly and released the keys. The `outcome` field tells you how the run ended. For example, `model_done` means the model claimed success.
 
-The default budget is 40 minutes. Add `--max-decisions 20` to cap the run at 20 turns or `--tool-tour` for a guided demo. Use a fresh output directory for each run.
+The default budget is 40 minutes. Add `--max-decisions 20` to limit the run to 20 turns or `--tool-tour` to ask the model to demonstrate specific tools. Choose a fresh output directory for each run.
 
 ## 3. Connect your robot
 
