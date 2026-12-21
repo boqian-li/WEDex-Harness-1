@@ -1,13 +1,23 @@
-# Connect a backend
+# Connect your robot
 
-The [episode builder](../we_harness/runner.py) connects a model to your robot. The model requests a tool, the harness plans the action and your backend returns measured feedback. Calls are synchronous.
+The model requests a tool. The harness plans the motion and calls your Python adapter. The adapter sends commands to the controller and returns measured feedback. Use the [MuJoCo adapter](../we_harness/backends/reference.py) and its [joint controller](../we_harness/backends/joints.py) as working examples.
+
+## Integration order
+
+1. **Choose an interface.** Compare your arms, hands and cameras with the [reference robot](assets.md#robot-geometry). Choose a row below.
+2. **Prepare the station.** Supply hand–eye calibration and follow the [station guide](../configs/hardware-example/README.md). It turns recorded measurements into a fitted URDF, camera transforms and limits.
+3. **Implement the adapter.** Start with [observations and commands](#observations-and-commands). Connect your drivers and apply the [fitted geometry](../configs/hardware-example/README.md#6-use-the-fitted-geometry-in-your-adapter).
+4. **Verify feedback.** [Check the views](#check-the-views) with motion disabled. Test path refusals and fault reporting. Complete the [hardware safety checks](#hardware-safety) with your site operator.
+5. **Check the model.** Run the [full protocol check](models.md#full-protocol-check) with the preset, deployment and harness you plan to use.
+6. **Run one task.** Use the [Python example](#wire-a-trial-in-python) from your controller after the operator verifies the [starting pose](#starting-an-episode).
+7. **Score the trial.** Review the saved frames, fill in `label.json` and [refresh the metrics](metrics.md#review-a-physical-run).
 
 | Integration | What to implement |
 |---|---|
 | Cartesian | The four [Backend](../we_harness/backends/base.py) methods below, calibrated RGB views, table height, step limits and a safety envelope. Start with the no-depth preset. This mode omits `move_both` and `set_arm_joints`. |
 | Full harness | Add [JointPaths](../we_harness/backends/contract.py), kinematics, body geometry, calibrated depth and segmentation. Set `step_mode = "joint"`. |
 
-For a working example, follow the [MuJoCo adapter](../we_harness/backends/reference.py) and its [joint controller](../we_harness/backends/joints.py). On hardware, start with the [station templates](../configs/hardware-example/README.md) and verify the [safety checks](#hardware-safety) before enabling motion.
+Both interfaces use the reference link names, joint layout and hand model. A different robot may need changes to the URDF reader, kinematics, hand library and tool descriptions. Install the [robot assets](assets.md) first and run the examples from the repository root.
 
 ## Observations and commands
 
@@ -21,6 +31,12 @@ The tool center point (TCP) is the arm's working frame. Report all measured pose
 | `step_arm_hand(side, dp, rot_deg, joints_deg, note)` | Check and apply both changes as one coordinated command. Refuse if the driver cannot coordinate them. |
 
 Return a [StepOutcome](../we_harness/backends/base.py) for each step. Report the measured end pose in the next snapshot. The harness uses that measurement to check how far the robot moved.
+
+Set `backend.table_z`, the positive step limits `max_step_m` and `max_step_deg`, and the controller-enforced `backend.envelope`. Supply XYZ bounds in `box_min` and `box_max`, and the floors `tip_floor_m` and `housing_floor_m`. For a tilted surface, use `set_table_plane((slope_x, slope_y, z0))`. Validate each [snapshot](../we_harness/backends/contract.py) against the [coordinate conventions](#coordinate-conventions).
+
+**Joint paths.** Implement [JointPaths](../we_harness/backends/contract.py) and provide `kin` and `body` for motion prediction and clearance. Start from measured state. Each row passed to `check_path` pairs 14 arm angles (left then right) with both hands’ angles, all in radians. Return an empty string for acceptance or a reason for refusal. `step_path` takes arm waypoints in radians and hand targets in degrees.
+
+**Depth tools.** Implement `ego_depth()` with the point, mask and projection methods in [depth.py](../we_robot/depth.py). The optional RealSense reader needs a local `ego_depth.json`, a calibrated colour transform and Linux V4L2 utilities. Supply `segment` and `segment_many` or start the [local SAM service](assets.md#optional-segmentation).
 
 ## Hardware safety
 
@@ -49,6 +65,71 @@ The executor checks for faults before and after motion. A fault detected there e
 
 **Before physical trials**, follow the manufacturer's instructions and the site's risk assessment. Verify frames, limits, command refusals and fault reporting with actuation disabled. Use measured calibration and collision geometry validated for the actual installation. The [simulation meshes](assets.md#robot-geometry) approximate the camera assembly. Have qualified personnel validate stop distances, safeguards and recovery under the site's commissioning procedure before enabling model control.
 
+## Starting an episode
+
+The physical benchmark resets both arms and opens both hands before the harness takes its first observation. [The reset file](../configs/reset.json) lists the two seven-joint targets in degrees. The [posture library](../we_robot/hands/library.py) supplies the other forty angles. MuJoCo starts directly at these angles. The downward working pose used by the keyboard script is a later tool action.
+
+On hardware, reset belongs to the operator and controller. Use measured feedback to verify a safe start. A reset target says nothing about the path from the current pose. Clear obstacles and plan the reset with your own safety system.
+
+At startup and on every new observation, the harness checks that all three images decode at the expected dimensions. The builder rejects an invalid initial snapshot. During a run, a missing view or a faulty observation ends the episode as `infra_failure` before the next model request. Each JPEG must be at least 1,000 bytes. Depth-enabled configurations require at least 30% positive finite values in the initial depth frame. Hardware adapters also need their own frame freshness check. Report stale frames through snapshot faults.
+
+## Check the views
+
+Set `WEDEX_URDF` before importing the harness in your controller process. For the fitted station, use a fresh shell and run the offline check first.
+
+```sh
+export WEDEX_URDF="$PWD/local/fitted/robot.urdf"
+uv run --locked python -m examples.station local/fitted --geometry
+```
+
+Add `--no-depth` for an RGB-only station. With actuation disabled, pass your configured `backend` and the `embodiment` returned by the [station loader](../configs/hardware-example/README.md#6-use-the-fitted-geometry-in-your-adapter) to [observe_only](../examples/integration.py).
+
+```python
+from pathlib import Path
+from examples.integration import observe_only
+
+result = observe_only(backend, embodiment, Path("outputs/observation"))
+assert result.outcome == "gave_up", result.reason
+```
+
+The script records the first turn and deliberately calls `give_up`. It uses the no-depth preset, makes no API calls and closes the backend. Inspect `outputs/observation/frames/001/`, `system_prompt.txt` and `tools.json`. Check that left and right match the hardware and that known landmarks project to the right pixels. Verify depth separately for the full harness.
+
+## Wire a trial in Python
+
+The [integration example](../examples/integration.py) runs one catalog task. Your controller supplies a fresh configured adapter, its robot description and a function `authorize_start(task_id, instruction)`. The function must return `True` only when the operator and controller approve this trial. Keep per-command checks and protective stops active throughout.
+
+**Calling `run_trial` can move the robot.** The example below uses the full harness and [Balls into a bin](../tasks/README.md#balls-into-a-bin). Load the provider before opening the adapter. Have an operator guard the emergency stop.
+
+```python
+import json
+from pathlib import Path
+from examples.integration import run_trial
+from we_harness import HARNESS_ROOT, providers
+
+configs = HARNESS_ROOT / "configs"
+preset = json.loads((configs / "models/astra-6-3-high.json").read_text())
+provider = providers.make(preset)
+
+# Call this from your controller with a new adapter for each trial.
+def play_one_trial(backend, embodiment, authorize_start):
+    return run_trial(
+        backend, embodiment, provider,
+        task_id="T01", output=Path("outputs/balls-01"),
+        authorize_start=authorize_start,
+        config=configs / "harness.v2.json",
+    )
+```
+
+For a Cartesian adapter without depth, use `configs / "harness.v2-no-depth.json"`. If the [model requires a deployment file](models.md#choose-a-client), pass its parsed JSON as `deployment=` to `providers.make`. Use the same settings for preflight.
+
+The helper sends the task instruction to the model and keeps the rubric for the judge. It calls `backend.close()` on exit, including on refusal or error. Implement the controller’s shutdown procedure in your adapter. If authorization is declined, the helper raises `PermissionError` before the model loop starts.
+
+After the episode, review `outputs/balls-01/frames/` and `turns.jsonl`. The helper creates `label.json` with all six steps unmarked. Fill it in and run the [scorer](metrics.md#review-a-physical-run).
+
+```sh
+uv run --locked python -m we_harness.metrics outputs/balls-01
+```
+
 ## How the MuJoCo example connects
 
 [build_episode](../we_harness/runner.py) binds a provider and a robot to the episode loop. The system prompt draws workspace and clearance limits from the backend. The same executor handles both API and scripted decisions. [ReferenceRobot](../we_harness/backends/reference.py) provides state, cameras and perception. [SimJoints](../we_harness/backends/joints.py) implements the [JointPaths interface](../we_harness/backends/contract.py) for the full tool set.
@@ -56,14 +137,6 @@ The executor checks for faults before and after motion. A fault detected there e
 For example, `move_both` specifies where each hand should go. The harness plans a synchronized path, asks the adapter to check the entire path, and calls `step_path` once for both arms. The next observation shows the measured poses. Reject the entire path before moving if any waypoint is invalid.
 
 The [path planner](../we_harness/paths.py) and [inverse kinematics](../we_robot/body.py) turn motion requests into joint waypoints. The simulation adapter samples between waypoints, sets joint positions and calls MuJoCo to update the geometry and detect contacts. An obstacle stops the motion at the previous clear sample. The adapter reports the stop through `StepOutcome`. On hardware, the driver sends the trajectory to the controller, reads measured joint positions and supplies stop feedback through the same interface.
-
-## Starting an episode
-
-The physical benchmark resets both arms and opens both hands before the harness takes its first observation. [The reset file](../configs/reset.json) lists the two seven-joint targets in degrees. The [posture library](../we_robot/hands/library.py) supplies the other forty angles. MuJoCo starts directly at these angles. The downward working pose used by the scripts is a later tool action.
-
-On hardware, reset belongs to the operator and controller. Use measured feedback to verify a safe start. A reset target says nothing about the path from the current pose. Clear obstacles and plan the reset with your own safety system.
-
-At startup and on every new observation, the harness checks that all three images decode at the expected dimensions. The builder rejects an invalid initial snapshot. During a run, a missing view or a faulty observation ends the episode as `infra_failure` before the next model request. Each JPEG must be at least 1,000 bytes. Depth-enabled configurations require at least 30% positive finite values in the initial depth frame. Hardware adapters also need their own frame freshness check. Report stale frames through snapshot faults.
 
 ## What changes on hardware
 
@@ -105,48 +178,7 @@ Use metres, a shared world frame and unit quaternions in `wxyz` order. A camera'
 
 The reference TCP is 103 mm along the flange's negative y axis. Hand angles follow thumb, index, middle, ring and little finger, with four joints per finger. The thumb uses CMC flexion, CMC abduction, MCP and IP. Each other finger uses MCP flexion, MCP abduction, PIP and DIP. Commands use degrees. Kinematics and arm joint paths use radians.
 
-## Integration order
-
-1. Set `WEDEX_URDF` before importing the robot modules. See [assets](assets.md). Supply a calibrated robot description, including mount corrections. The public reader expects the reference link names. If your robot differs, replace the relevant geometry, hand library and tool descriptions.
-2. Start with a simulator or recorded frames. Keep actuation disabled. Run [validate_snapshot](../we_harness/backends/contract.py) and compare projected landmarks with measured pixels. Test fault reporting, atomic refusal and stop behavior.
-3. Set `backend.table_z`, optional `set_table_plane((slope_x, slope_y, z0))`, positive `max_step_m` and `max_step_deg`, and a controller-enforced `backend.envelope`. The interface checks `box_min` and `box_max` (three-element lists), `tip_floor_m` and `housing_floor_m`. For physical hardware, the [station guide](../configs/hardware-example/README.md) separates the controller envelope from step settings. Its geometry loader applies the same joint corrections to forward kinematics and clearance checks.
-4. For the basic adapter use Cartesian steps. Start with `configs/harness.v2-no-depth.json`. For continuous joint paths set `step_mode = "joint"` and implement [JointPaths](../we_harness/backends/contract.py). Provide `kin` and `body` for prediction and clearance. Paths start from measured state. Each validation row pairs a 14-angle vector (left then right) with both hands' angles, all in radians. `step_path` receives arm waypoints in radians and hand targets in degrees. Return an empty string for accepted path checks and a reason for refusals.
-5. For depth tools supply `ego_depth()` with the point, mask and projection methods in [depth.py](../we_robot/depth.py). The optional RealSense reader needs a local `ego_depth.json`, a calibrated colour transform and Linux V4L2 utilities. Supply `segment` and `segment_many` or start the [local SAM service](assets.md#optional-segmentation) for the default client.
-6. Test your adapter with the observation check below. Review the saved prompt, frames, tools and limits before enabling any motion.
-
-## Wire a trial in Python
-
-Import [observe_only](../examples/integration.py) from your controller. Pass your simulator backend and its robot description (`embodiment`). The helper uses the no-depth preset, reads the first catalog task and captures the views. It deliberately gives up without requesting motion. It closes the backend on exit.
-
-```python
-from pathlib import Path
-from examples.integration import observe_only
-
-result = observe_only(backend, embodiment, Path("outputs/observation"))
-assert result.outcome == "gave_up"
-```
-
-For a full trial, use a fresh backend, the [fitted description](../configs/hardware-example/README.md#6-use-the-fitted-geometry-in-your-adapter) and a [provider](models.md#check-the-protocol). Pass only the English instruction to the model. Keep the rubric for scoring.
-
-```python
-import json
-from pathlib import Path
-from we_harness import HARNESS_ROOT
-from we_harness.runner import build_episode
-
-def prepare_trial(backend, embodiment, provider, task_id, output, repeat=1):
-    tasks = json.loads((HARNESS_ROOT / "tasks/tasks.json").read_text())
-    task = next(t for t in tasks if t["id"] == task_id)
-    return build_episode(
-        backend=backend, embodiment=embodiment, provider=provider,
-        task=task["instruction"], task_id=task_id, category=task["category"],
-        repeat=repeat, output=Path(output),
-    )
-```
-
-Pass a task ID from [tasks.json](../tasks/tasks.json) and a new output directory to `prepare_trial`. It checks the initial observation and returns an episode. Calling `episode.run()` starts the model loop and can move the robot. Your controller owns authorization, stop handling and cleanup. On hardware, obtain operator approval and keep an operator at the emergency stop. Close the backend in a `finally` block. Use the [scoring commands](metrics.md) on the output directory.
-
-### Finger clearance
+## Finger clearance
 
 An adapter can implement `finger_collision_checker(side)` for the installed hand. The harness uses it for direct joint commands, fingertip targets and hand shape transitions, including transitions during arm motion. Return an object with these methods.
 

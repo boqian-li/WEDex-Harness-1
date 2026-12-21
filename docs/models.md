@@ -20,7 +20,7 @@ Use the `high` presets below for the main benchmark. Each row gives the limits f
 
 ## Choose a client
 
-The public presets describe generation settings. Select a service available to your account. Keep credentials in the process environment and connection options in an untracked local JSON file. Load the credentials of one provider at a time.
+For a first run, follow the [OpenAI keyboard example](../README.md#2-run-with-your-own-model). To switch providers, choose a preset above and use its name for both preflight and simulation. Select a service available to your account. Keep credentials in the process environment and connection options in an untracked local JSON file. Load the credentials of one provider at a time.
 
 | Client | Setup |
 |---|---|
@@ -65,7 +65,11 @@ Install the [robot assets](assets.md) first. The full check uses three rendered 
 ```sh
 uv run --locked python -m we_harness.preflight --mode full
 uv run --locked python -m we_harness.preflight --mode full --harness configs/harness.v2-no-depth.json
-# Paid API check
+```
+
+To check a real API client, select a model. This command makes paid requests using simulated views.
+
+```sh
 uv run --locked python -m we_harness.preflight --mode full --model astra-6-3-high
 ```
 
@@ -73,13 +77,15 @@ By default the full check makes seven scripted calls. With a model it sends the 
 
 ## Run a model in simulation
 
-After [installing the robot](assets.md), pass the same preset and optional deployment file to the simulation. With a configured API key the model makes all decisions.
+After [installing the robot](assets.md), use the same preset and optional deployment file as in preflight. The model chooses its own moves. This guided run asks it to demonstrate specific tools.
 
 ```sh
 uv run --locked python -m we_harness sim --model astra-6-3-high --tool-tour --seed 17 --out outputs/astra-17
 ```
 
-The keyboard tour adds tool suggestions to the task. Omit `--tool-tour` for an open-ended strategy. Add `--segmentation sam2` for [SAM 2.1](assets.md#optional-segmentation) and `--video` for a replay. With `--model`, use `--max-decisions` to set a lower turn limit.
+Omit `--tool-tour` for free play. Add `--segmentation sam2` for [SAM 2.1](assets.md#optional-segmentation) and `--video` for a replay. With `--model`, use `--max-decisions` to set a lower turn limit.
+
+For a physical task, use the [controller example](backend.md#wire-a-trial-in-python) with the same provider settings. The `sim` command always runs MuJoCo.
 
 ## Reasoning-effort presets
 

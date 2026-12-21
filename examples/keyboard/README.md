@@ -15,7 +15,7 @@ All three runs finished without a wrong note. Counts refer to distinct tools cal
 
 ## Try it
 
-Follow the [quick start](../../README.md#-quick-start) first. All three runs used [SAM](../../docs/assets.md#optional-segmentation). The script clip uses the [current assembly](../../docs/assets.md#robot-geometry). The two API runs were recorded with the earlier, reduced meshes. Use a fresh output directory each time.
+Follow the [quick start](../../README.md#1-run-the-keyboard-demo) first. All three runs used [SAM](../../docs/assets.md#optional-segmentation). The script clip uses the [current assembly](../../docs/assets.md#robot-geometry). The two API runs were recorded with the earlier, reduced meshes. Use a fresh output directory each time.
 
 **Script** · The [player](../../we_harness/keyboard_demo.py) detects colored regions in the first RGB image and passes pixel locations to `locate`. It uses the resulting named points for its movements.
 

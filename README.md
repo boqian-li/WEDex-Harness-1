@@ -2,19 +2,21 @@
 
 # WEDex Harness
 
-**An agent harness that lets frontier models control a two-armed robot with five-fingered hands, in MuJoCo or on real hardware.**
+**A shared harness for testing how language models use two arms and ten fingers.**
 
 [![Blog](https://img.shields.io/badge/Blog-worldengine.ai%2Fwedex-1A5FB4)](https://worldengine.ai/wedex/)
 [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-B31B1B?logo=arxiv&logoColor=white)](#-citation)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6A655D)](LICENSE)
 
-<a href="https://worldengine.ai/wedex/"><img src="docs/media/demo.gif" width="100%" alt="Seven successful trials on the real robot: unscrewing a light bulb, dropping coins into a bank, serving bread with tongs, clicking a pen one-handed, folding a towel, tying a knot and writing Hi on a whiteboard"></a>
+<a href="https://worldengine.ai/wedex/"><img src="docs/media/demo.gif" width="100%" alt="Scenes from the short film on the real robot: unscrewing a light bulb, dropping coins into a bank, serving bread with tongs, clicking a pen one-handed, folding a towel, tying a knot and writing Hi on a whiteboard"></a>
 
-Seven successful trials from our short film <i>Who Am I?</i>, sped up. Watch the full film on the <a href="https://worldengine.ai/wedex/">blog</a>.
+Clips from <i>Who Am I?</i> · <a href="https://worldengine.ai/wedex/">Watch the short film</a>
 
 </div>
 
-[WEDex](https://worldengine.ai/wedex/) is a real-world benchmark in which frontier models control a robot with two seven-axis arms and two five-fingered hands. This repository contains the harness every model ran with: the system prompt, 15 tools, motion and safety checks, context management, the 33 tasks with their rubrics, and the scoring code. Run it in MuJoCo, or connect your own robot.
+Seven models took on [33 tasks](tasks/README.md) with a real robot, from putting fruit in a bowl to tying a knot. This repository includes the prompt, 15 tools, motion checks and scoring code used in [WEDex](https://worldengine.ai/wedex/). Try the harness in MuJoCo, then connect it to your own robot through a Python adapter.
+
+**[1. Run the demo](#1-run-the-keyboard-demo)** · **[2. Use your API key](#2-run-with-your-own-model)** · **[3. Connect your robot](#3-connect-your-robot)** · [Tasks](tasks/README.md) · [Documentation](#-documentation)
 
 ## 🏆 Results
 
@@ -28,38 +30,11 @@ Seven successful trials from our short film <i>Who Am I?</i>, sped up. Watch the
 | Claude Opus 5.5 | 9.1% | 20.6% | 9 / 33 |
 | Gemini 4 Carbon | 4.8% | 18.3% | 3 / 33 |
 
-Full harness at each provider's high reasoning setting, 10 trials per model on each of the 33 tasks. Rates are means over tasks with equal weight, and a task counts as solved after at least one success. The [blog](https://worldengine.ai/wedex/) has the intervals, ablations, costs and recordings.
-
-## 🚀 Quick start
-
-You need [uv](https://docs.astral.sh/uv/), Python 3.11 or later and an OpenGL runtime (EGL on headless Linux). FFmpeg with the libx264 and AAC encoders is needed only for `--video`. Run these commands from the repository root:
-
-```sh
-uv sync --locked
-uv run --locked python scripts/download_assets.py
-uv run --locked python -m we_harness sim --video --out outputs/keys
-```
-
-The installer downloads the robot meshes and assembles the robot. The last command runs a scripted player locally, without an API key. Four colored lights show the notes to play. The robot reads them, plays the notes in order from memory, then presses the two outer keys together. The lights go out as soon as a finger touches a key.
-
-Open `outputs/keys/keyboard.mp4` to watch the run and check `outputs/keys/simulation.json` for `"ok": true`. Use a new output directory for each run. To change the notes and the keyboard position, add `--seed 17`. Omit `--video` to run without FFmpeg.
-
-For mesh sources and offline installation, see [robot assets](docs/assets.md). To run the tests and the kinematics check, see [verify the installation](docs/configuration.md#verify-the-installation).
-
-## 🤖 Run a model
-
-Choose a [model preset](docs/models.md), set its credentials in your shell (for Astra 6.3, `OPENAI_API_KEY`) and run the [protocol check](docs/models.md#check-the-protocol) first. The following run calls the model API and incurs charges.
-
-```sh
-uv run --locked python -m we_harness sim --model astra-6-3-high \
-  --video --out outputs/free
-```
-
-The model plays the same keyboard with the same tools as the scripted player. In free play, it chooses its own strategy. Add `--tool-tour` to ask it to try specific tools. See the [recordings and commands](examples/keyboard/README.md) for all three ways to play.
+Each model gets 10 trials per task on hardware with the full harness and high reasoning effort. A task counts as solved if the model succeeds at least once. [Explore the results, ablations and recordings](https://worldengine.ai/wedex/).
 
 ## 🧠 How it works
 
-On each turn the model sees three camera views, the robot state and the feedback from its previous turn. It answers with one to six tool calls, and at most one of them can move the robot. Looking up a posture or measuring an object leaves the robot still. The harness checks each motion before it runs, and the robot then reports where it actually stopped. A run ends when the model reports success or gives up, or when the budget runs out (40 minutes by default).
+On each turn the model sees images from the head and both wrist cameras, the robot state and the last turn’s results. It can make up to six tool calls. Only one can move the robot. For example, the model can locate a key, save the melody and move a fingertip in one turn. The harness checks the motion and reports where the finger stopped.
 
 | Tools | What they do |
 |---|---|
@@ -69,24 +44,59 @@ On each turn the model sees three camera views, the robot state and the feedback
 | `note`, `recall`, `posture_sheet` | Keep a short memo, look again at earlier images, view the drawing of a posture. |
 | `done`, `give_up` | Report success, or stop because the task cannot be done. |
 
-The model's inputs are defined in the [system prompt](prompts/system.v4.md), the [posture reference sheet](prompts/postures_v3.jpg), the [tool definitions](we_harness/tools.py) and the [context rules](we_harness/context.py). Tool calls are carried out in [actions.py](we_harness/actions.py), arm paths are planned in [paths.py](we_harness/paths.py), and the hand postures are in the [posture library](we_robot/hands/library.py).
+[System prompt](prompts/system.v4.md) · [Hand postures](prompts/postures_v3.jpg) · [Tool definitions](we_harness/tools.py) · [Context](we_harness/context.py) · [Execution](we_harness/actions.py) · [Motion planning](we_harness/paths.py) · [Posture library](we_robot/hands/library.py)
+
+## 1. Run the keyboard demo
+
+Start with a **local script**. No API key or hardware is needed. Four colored lights show a melody. The script reads the first camera image, plays the notes from memory, presses the two outer keys together and lifts both fingers.
+
+Install [uv](https://docs.astral.sh/uv/) and an OpenGL runtime (EGL on headless Linux). Use Python 3.11 or later. To record video, install FFmpeg with libx264 and AAC. Run from the repository root.
+
+```sh
+uv sync --locked
+uv run --locked python scripts/download_assets.py
+uv run --locked python -m we_harness sim --video --out outputs/keys
+```
+
+Open `outputs/keys/keyboard.mp4` and look for `"ok": true` in `outputs/keys/simulation.json`. Omit `--video` to skip FFmpeg. For another melody and keyboard position, add `--seed 17` and choose a fresh `--out` path.
+
+[Watch the recordings](examples/keyboard/README.md) · [Install assets offline](docs/assets.md#offline-installation) · [Verify the installation](docs/configuration.md#verify-the-installation)
+
+## 2. Run with your own model
+
+Keep the same keyboard and let the model choose its moves. This Bash example uses GPT-6.3 Astra. It prompts for an OpenAI API key without echoing it. Both the protocol check and the run use paid requests. The demo starts only if the check passes.
+
+```bash
+(
+  read -rsp 'OpenAI API key: ' OPENAI_API_KEY || exit 1
+  printf '\n'
+  export OPENAI_API_KEY
+  uv run --locked python -m we_harness.preflight --model astra-6-3-high &&
+    uv run --locked python -m we_harness sim --model astra-6-3-high \
+      --video --out outputs/free
+)
+```
+
+Watch `outputs/free/keyboard.mp4`. In `simulation.json`, `task_success` tells you whether the robot played the melody and chord correctly and released the keys. The `outcome` field tells you how the run ended. For example, `model_done` means the model claimed success. The default budget is 40 minutes. Add `--max-decisions 20` to the simulation command for a shorter trial.
+
+For a guided run, add `--tool-tour` and use a new output directory. The prompt asks the model to try specific tools while it plays. See [model setup](docs/models.md#choose-a-client) for Claude, Gemini and other presets.
+
+## 3. Connect your robot
+
+Replace the [MuJoCo adapter](we_harness/backends/reference.py) with a Python adapter for your controller. You supply the drivers, camera streams, hand–eye calibration and operator controls. The full set of 15 tools uses joint trajectories, calibrated depth and segmentation.
+
+1. [Choose an interface](docs/backend.md#integration-order) and [configure your station](configs/hardware-example/README.md).
+2. [Check the camera views](docs/backend.md#check-the-views) with motion disabled.
+3. [Run a task from your controller](docs/backend.md#wire-a-trial-in-python) using the [Python example](examples/integration.py).
+
+> [!WARNING]
+> Before enabling motion, verify the [hardware safeguards](docs/backend.md#hardware-safety). Your controller must enforce limits and protective stops independently. Keep an operator at the emergency stop during physical trials.
 
 ## 🧩 Tasks and scoring
 
-The [33 benchmark tasks](tasks/README.md) come in seven categories, with photos from the physical trials, instructions and judging criteria. Human judges score each rubric step and the final outcome. The 19 core tasks are also used for the three ablations. To score your own runs, see [run files and scoring](docs/metrics.md).
+The [33 physical tasks](tasks/README.md) include a starting photo, an instruction and a scoring rubric. The 19 starred tasks also appear in the ablations. The keyboard is a separate simulation demo with automatic scoring.
 
-The [MuJoCo keyboard demo](examples/keyboard/README.md) is separate from the 33 benchmark tasks. The simulator checks the note sequence, the final chord and the release of both keys automatically.
-
-## 🔌 Connect a robot
-
-Start with the [MuJoCo adapter](we_harness/backends/reference.py) and the [backend contract](docs/backend.md). The full tool set needs the joint trajectory interface, calibrated cameras, depth and segmentation. A simpler Cartesian interface leaves out synchronized arm moves and direct arm joint commands.
-
-For hardware, supply your own drivers, hand–eye calibration, camera streams and operator controls. The [station guide](configs/hardware-example/README.md) covers measurements, corrections and projection checks. If your joint layout differs, adapt the kinematics, robot description and hand postures.
-
-> [!WARNING]
-> Review the [hardware safety checks](docs/backend.md#hardware-safety) before enabling motion. Your backend must check the entire path before execution. The controller and workcell must enforce limits and protective stops independently of the model.
-
-Keep credentials, calibration and run files private. Runs contain images, model conversations and tool results.
+For a physical trial, review the saved frames, mark each step and judge the final outcome in `label.json`. Then [refresh the metrics and compare runs](docs/metrics.md#review-a-physical-run). Keep run directories private. They contain images, prompts and model replies.
 
 ## 📚 Documentation
 
@@ -102,13 +112,13 @@ Keep credentials, calibration and run files private. Runs contain images, model 
 
 ## 📝 Citation
 
-If you use WEDex or this harness, please cite the report. The arXiv identifier will be added here once it is public.
+If you use WEDex, please cite the project. We’ll add the paper’s arXiv entry when it is available.
 
 ```bibtex
-@article{wedex2026,
+@misc{wedex2026,
   title   = {{WEDex}: Can Frontier Models Control Two Dexterous Hands in the Real World?},
   author  = {{WorldEngine Team}},
-  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  url     = {https://worldengine.ai/wedex/},
   year    = {2026}
 }
 ```

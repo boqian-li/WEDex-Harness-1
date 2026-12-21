@@ -1,8 +1,10 @@
 # Set up a physical robot
 
-**Running the keyboard demo?** Go straight to the [simulation quick start](../../README.md). MuJoCo provides the poses, table and camera geometry. Leave `WEDEX_URDF` unset in the demo shell.
+**Running the keyboard demo?** Go straight to the [simulation quick start](../../README.md#1-run-the-keyboard-demo). MuJoCo provides the poses, table and camera geometry. Leave `WEDEX_URDF` unset in the demo shell.
 
 The tools here read recorded data and write a fitted description for a reference-layout robot. Bring your own hand–eye calibration and hardware adapter. The commands never connect to a controller. For acquisition, use your site's approved procedures and keep an operator at the emergency stop throughout physical motion.
+
+Start with the [interface choices](../../docs/backend.md#integration-order). Steps 1–5 work offline. Keep the original inputs in `local/input/` and use `local/fitted/` for the results. Step 6 shows how your adapter loads them.
 
 ## 1. Prepare a private input directory
 
@@ -129,4 +131,6 @@ cameras = {
 }
 ```
 
-Use `kin.tcp(side, measured_radians)` and the same `body` for prediction and clearance. Your driver must apply the speed settings, wrist and joint limits, `passive_hand_joints`, `min_finger_clearance_m` and `refuse_finger_contact`. The assignments above only configure the harness side. Feed the fitted directory to [EgoDepth](../../we_robot/depth.py) if used. Pass only `embodiment` as the robot description to [build_episode](../../we_harness/runner.py). See the [Python integration example](../../docs/backend.md#wire-a-trial-in-python).
+Use `kin.tcp(side, measured_radians)` and the same `body` for prediction and clearance. Your driver must apply the speed settings, wrist and joint limits, `passive_hand_joints`, `min_finger_clearance_m` and `refuse_finger_contact`. The assignments above only configure the harness side. Feed the fitted directory to [EgoDepth](../../we_robot/depth.py) if used. Pass only `embodiment` as the robot description to [build_episode](../../we_harness/runner.py).
+
+**Next step.** [Check the views with motion disabled](../../docs/backend.md#check-the-views) before [running a catalog task](../../docs/backend.md#wire-a-trial-in-python).

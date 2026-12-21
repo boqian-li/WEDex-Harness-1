@@ -1,8 +1,10 @@
 # Score a run
 
-## Read a simulation result
-
 Each new run directory includes a `.gitignore` that keeps images, prompts and model replies out of ordinary Git commits, even with a custom `--out` path.
+
+The harness records the mode in `provenance.json`. Physical trials use `run`. The keyboard demo uses `simulation` and the camera check uses `observation`. The scorer excludes both checks from trial rates. Use `--only-runs` to omit them from exported tables. Older files without a mode count as runs, so select only physical trial directories for those files.
+
+## Read a simulation result
 
 Open `simulation.json` first. It separates three questions.
 
@@ -20,11 +22,13 @@ A scripted player makes decisions locally. Its `metrics.json` can show “0 answ
 
 Use `frames/` and `turns.jsonl` to match each decision to its observation and tool results. Check `result.json` for the final outcome and `provenance.json` for the task and settings. Record human judgments in `label.json`. The scorer writes them to `judgment` in `metrics.json` and exports the outcome as `judged_success` in the per-run CSV.
 
-From the repository root, replace `outputs/run` with your run folder.
+The [Python example](../examples/integration.py) creates `label.json` after the episode, with the task’s steps ready to mark. For [Balls into a bin](../tasks/README.md#balls-into-a-bin), mark all six steps and judge whether the bin stayed upright with all three balls inside.
+
+Run from the repository root. Replace `outputs/balls-01` with your trial directory.
 
 ```sh
-uv run --locked python -m we_harness.metrics outputs/run
-uv run --locked python -m we_harness.metrics --print outputs/run
+uv run --locked python -m we_harness.metrics outputs/balls-01
+uv run --locked python -m we_harness.metrics --print outputs/balls-01
 ```
 
 The first command writes `metrics.json` and creates the label file if needed. Fill in the label, then run the command again to refresh the metrics. Existing labels are preserved. The second command prints the current result without writing files.
@@ -39,7 +43,7 @@ The first command writes `metrics.json` and creates the label file if needed. Fi
 After labeling, export the run records and a per-task breakdown. Replace the example paths with your run directories. `--no-write` leaves the individual run files untouched.
 
 ```sh
-uv run --locked python -m we_harness.metrics --no-write \
+uv run --locked python -m we_harness.metrics --only-runs --no-write \
   --csv outputs/runs.csv --pivot-csv outputs/by-task.csv --md outputs/summary.md \
   outputs/run-1 outputs/run-2
 ```
