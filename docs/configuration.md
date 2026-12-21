@@ -9,6 +9,8 @@ Select a harness preset with `--harness`. Model runs accept all four presets. Sc
 | [No depth](../configs/harness.v2-no-depth.json) | 13 | RGB views, triangulation and projection onto a known plane. Depth scans and object measurements are removed. |
 | [No calibration](../configs/harness.v2-no-calibration.json) | 12 | RGB views and robot state. The model loses both depth and the mapping from image pixels to the robot frame. |
 
+In [Cartesian mode](backend.md#cartesian-mode), subtract two tools from each count. The adapter omits `move_both` and `set_arm_joints`.
+
 The backend still uses its calibrated geometry for safety checks in every condition. The [hand library](../we_robot/hands/library.py) stores 524 keyframes across both hands. One additional posture, `pinch_pad`, belongs to the gripper adapter.
 
 ## A local experiment

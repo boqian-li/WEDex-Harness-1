@@ -61,8 +61,10 @@ def build_episode(*, backend: Backend, provider: Provider, task: str, embodiment
         rules["note"] += ". " + backend.perception_note
     validate_backend(backend, embodiment, require_depth=not depth_off(ablation))
     executor = Executor(backend, condition=condition, config=ActionConfig(**h["actions"]), ablation=ablation)
+    cartesian = getattr(backend, "step_mode", "") != "joint"
     system = system_prompt(HARNESS_ROOT / h["system_prompt"], embodiment, executor.library,
-                           condition, budget.max_decisions, budget.max_minutes, provider.max_output_tokens, ablation)
+                           condition, budget.max_decisions, budget.max_minutes, provider.max_output_tokens, ablation,
+                           cartesian=cartesian)
     memo = h["context"]["memo_max_chars"]
     system = system.replace("up to 2000 characters", f"up to {memo} characters")
     tools = deepcopy(tools_for(toolset(condition), ablation))
@@ -72,7 +74,9 @@ def build_episode(*, backend: Backend, provider: Provider, task: str, embodiment
     gone = set(h.get("exclude_tools") or [])
     if gone - {t["name"] for t in tools}:
         raise ValueError("Unknown excluded tool")
-    if getattr(backend, "step_mode", "") != "joint":
+    if cartesian:
+        from .cartesian import adapt_tools
+        adapt_tools(tools, backend, executor.cfg.step_m)
         gone.update(("move_both", "set_arm_joints"))
     tools = [t for t in tools if t["name"] not in gone]
     ctx = EpisodeContext(task, ContextConfig(**h["context"]))

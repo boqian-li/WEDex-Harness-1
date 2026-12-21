@@ -112,3 +112,51 @@ def test_keyboard_cli_defaults_match_python(monkeypatch, tmp_path):
         assert args["task"] == task
         assert args["provider"] is (make.return_value if options else None)
         assert args["tool_tour"] == ("--tool-tour" in options)
+
+
+@assembled
+@pytest.mark.parametrize("suffix,count", [("",13), ("-no-depth",11), ("-no-postures",10), ("-no-calibration",10)])
+def test_cartesian_tools(tmp_path, suffix, count):
+    from contextlib import closing
+    from we_harness.ablation import audit_text
+    from we_harness.backends.reference import ReferenceRobot
+    from we_harness.providers.scripted import Scripted
+    from we_harness.runner import build_episode
+    from we_harness.types import ToolCall
+
+    with closing(ReferenceRobot()) as robot:
+        def build(name):
+            return build_episode(backend=robot, embodiment=robot.embodiment, provider=Scripted([]),
+                                 task="Check the tool list", output=tmp_path/name, mode="observation",
+                                 config=CONFIG / f"harness.v2{suffix}.json")
+
+        robot.step_mode = "tcp"
+        ep = build("tcp")
+        assert len(ep.tools) == count
+        interface = ep.system + json.dumps(ep.tools)
+        for word in ("move_both", "set_arm_joints", "press_mm", "until_blocked_mm",
+                     "shape_on_the_way", "allow_arm_swing", "wrist_turn", "`via`", "`assume`"):
+            assert word not in interface
+        if ep.ex.ablation:
+            assert not audit_text(ep.system, ep.ex.ablation)
+        for tool in ep.tools:
+            schema = tool["input_schema"]
+            assert set(schema["properties"]) == set(schema["required"])
+        palm = ep.by_name["move_palm"]["input_schema"]["properties"]
+        assert not {"dry_run", "via", "assume"} & palm.keys()
+        assert "dry_run" in ep.by_name["set_hand_joints"]["input_schema"]["properties"]
+        # A request for an unsupported preview must never become a real move.
+        args = dict(hand="right", reference="tcp", by=[0,0,.01])
+        assert not ep._invalid([ToolCall("1", "move_palm", args.copy())])
+        for key, value in (("dry_run", True), ("press_mm", 2), ("until_blocked_mm", 2)):
+            assert ep._invalid([ToolCall("2", "move_palm", {**args, key: value})])
+
+        robot.supports_probe = True
+        probe = build("probe")
+        assert not probe._invalid([ToolCall("3", "move_palm", dict(args, until_blocked_mm=2))])
+        assert "press_mm" not in probe.by_name["move_palm"]["input_schema"]["properties"]
+
+        robot.step_mode = "joint"
+        joint = build("joint")
+        assert {"move_both", "set_arm_joints"} <= joint.by_name.keys()
+        assert {"dry_run", "press_mm", "via"} <= joint.by_name["move_palm"]["input_schema"]["properties"].keys()

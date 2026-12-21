@@ -6,7 +6,7 @@ The model requests a tool. The harness plans the motion and calls your Python ad
 
 1. **Choose an interface.** Compare your arms, hands and cameras with the [reference robot](assets.md#robot-geometry). Choose a row below.
 2. **Prepare the station.** Supply hand–eye calibration and follow the [station guide](../configs/hardware-example/README.md). It turns recorded measurements into a fitted URDF, camera transforms and limits.
-3. **Implement the adapter.** Start with [observations and commands](#observations-and-commands). Connect your drivers and apply the [fitted geometry](../configs/hardware-example/README.md#6-use-the-fitted-geometry-in-your-adapter).
+3. **Implement the adapter.** Start with [adapter reference](#adapter-reference). Connect your drivers and apply the [fitted geometry](../configs/hardware-example/README.md#6-use-the-fitted-geometry-in-your-adapter).
 4. **Verify feedback.** [Check the views](#check-the-views) with motion disabled. Test path refusals and fault reporting. Complete the [hardware safety checks](#hardware-safety) with your site operator.
 5. **Check the model.** Run the [full protocol check](models.md#full-protocol-check) with the preset, deployment and harness you plan to use.
 6. **Run one task.** Use the [Python example](#wire-a-trial-in-python) from your controller after the operator verifies the [starting pose](#starting-an-episode).
@@ -14,29 +14,67 @@ The model requests a tool. The harness plans the motion and calls your Python ad
 
 | Integration | What to implement |
 |---|---|
-| Cartesian | The four [Backend](../we_harness/backends/base.py) methods below, calibrated RGB views, table height, step limits and a safety envelope. Start with the no-depth preset. This mode omits `move_both` and `set_arm_joints`. |
-| Full harness | Add [JointPaths](../we_harness/backends/contract.py), kinematics, body geometry, calibrated depth and segmentation. Set `step_mode = "joint"`. |
+| Cartesian | The four [Backend](../we_harness/backends/base.py) methods below, calibrated RGB views, table height, step limits and a safety envelope. Start with the [no-depth preset](#cartesian-mode). This mode omits `move_both` and `set_arm_joints`. |
+| Full harness | Add [JointPaths](#joint-mode), kinematics, body geometry, calibrated depth and segmentation. Set `step_mode = "joint"`. |
 
 Both interfaces use the reference link names, joint layout and hand model. A different robot may need changes to the URDF reader, kinematics, hand library and tool descriptions. Install the [robot assets](assets.md) first and run the examples from the repository root.
 
-## Observations and commands
+## Adapter reference
 
-The tool center point (TCP) is the arm's working frame. Report all measured poses in the robot base frame.
+Both modes require the four methods in [Backend](../we_harness/backends/base.py). Use `left` and `right` as side names. Report poses in the robot base frame. All command methods return a [StepOutcome](#reporting-motion-outcomes). The next snapshot must reflect the measured result.
 
-| Method | Input and return value |
-| --- | --- |
-| `snapshot(with_images=True)` | A fresh `Snapshot` with measured poses, finger joints, table height, camera calibration, JPEG frames and faults. With `False` the images can be omitted. |
-| `step_arm(side, dp, rot_deg, note)` | TCP translation in base-frame metres and rotation vector in degrees about the TCP. |
-| `step_hand(side, joints_deg, note)` | An absolute target for the 20 hand joints, in degrees. |
-| `step_arm_hand(side, dp, rot_deg, joints_deg, note)` | Check and apply both changes as one coordinated command. Refuse if the driver cannot coordinate them. |
+| Required in both modes | Input | Return | MuJoCo |
+|---|---|---|---|
+| `snapshot` | `with_images=True` by default | Fresh `Snapshot` with time, poses (m, wxyz), 20 measured angles per hand (deg), table height (m), cameras and faults. Include three JPEGs when requested. | [ReferenceRobot](../we_harness/backends/reference.py) |
+| `step_arm` | Side, base-frame displacement (m), rotation vector about the tool center point (TCP, deg), note | `StepOutcome` | [SimJoints](../we_harness/backends/joints.py) |
+| `step_hand` | Side, 20 absolute joint targets (deg), note | `StepOutcome` | [SimJoints](../we_harness/backends/joints.py) |
+| `step_arm_hand` | One arm step and hand target on the same side, note | `StepOutcome`. Refuse if the driver cannot coordinate both. | [SimJoints](../we_harness/backends/joints.py) |
 
-Return a [StepOutcome](../we_harness/backends/base.py) for each step. Report the measured end pose in the next snapshot. The harness uses that measurement to check how far the robot moved.
+Set `backend.table_z`, the positive step limits `max_step_m` and `max_step_deg`, and the controller-enforced `backend.envelope`. Supply XYZ bounds in `box_min` and `box_max`, and the floors `tip_floor_m` and `housing_floor_m`. For a tilted surface, use `set_table_plane((slope_x, slope_y, z0))`. Check the [coordinate conventions](#coordinate-conventions) before connecting the cameras.
 
-Set `backend.table_z`, the positive step limits `max_step_m` and `max_step_deg`, and the controller-enforced `backend.envelope`. Supply XYZ bounds in `box_min` and `box_max`, and the floors `tip_floor_m` and `housing_floor_m`. For a tilted surface, use `set_table_plane((slope_x, slope_y, z0))`. Validate each [snapshot](../we_harness/backends/contract.py) against the [coordinate conventions](#coordinate-conventions).
+### Cartesian mode
 
-**Joint paths.** Implement [JointPaths](../we_harness/backends/contract.py) and provide `kin` and `body` for motion prediction and clearance. Start from measured state. Each row passed to `check_path` pairs 14 arm angles (left then right) with both hands’ angles, all in radians. Return an empty string for acceptance or a reason for refusal. `step_path` takes arm waypoints in radians and hand targets in degrees.
+Set `step_mode = "tcp"` as in [backend-tcp.json](../configs/backend-tcp.json) and use the [no-depth preset](../configs/harness.v2-no-depth.json) to start with RGB alone. The model receives 11 tools. It can move one arm at a time and preview supported finger motions. A `move_palm` request goes straight to stepped execution. Each step uses the measured pose. A refusal can leave the arm partway to the target.
 
-**Depth tools.** Implement `ego_depth()` with the point, mask and projection methods in [depth.py](../we_robot/depth.py). The optional RealSense reader needs a local `ego_depth.json`, a calibrated colour transform and Linux V4L2 utilities. Supply `segment` and `segment_many` or start the [local SAM service](assets.md#optional-segmentation).
+For `move_palm`, use `approach` for a two-stage move. Arm previews, arbitrary waypoints, hand shape changes during travel, arm swing overrides, carried-object assumptions and pressure targets require joint planning. Straight [contact probes](#approach-until-blocked) require explicit adapter support. With only the four base methods, `close_hand` for both hands closes the left first, then the right.
+
+### Joint mode
+
+Set `step_mode = "joint"`, supply the fitted `kin` and `body` objects, and implement **all** methods below in addition to the four above. The names match [JointPaths](../we_harness/backends/contract.py) and the working [SimJoints implementation](../we_harness/backends/joints.py). The adapter implements path checks and execution separately. A seven-angle vector describes one arm. A 14-angle vector lists the left arm first. Use radians for arm paths and degrees for hand targets.
+
+| Required method | Input | Return |
+|---|---|---|
+| `arm_now` | None | 14 measured angles (rad) |
+| `arm_joints` | Side | Seven measured angles (rad) |
+| `arm_command_now` | Side | Seven commanded angles (rad) |
+| `hand_command_deg` | Side | 20 commanded hand angles (deg) |
+| `arm_joint_limits_deg` | Side | Lower and upper bounds for seven joints (deg) |
+| `wrist_envelope` | None | J6/J7 breakpoints and planning margin (rad) |
+| `ik_rest` | Side | Preferred joint angles (rad), weights and gain, or `None` |
+| `tcp_from_joints`, `tcp_of` | Side and seven or 14 angles (rad), respectively | TCP position (m) and a SciPy `Rotation` |
+| `arm_path_to` | Side, displacements (m), rotation vectors (deg), optional start (14 radian values) and waypoint limit | Sequence of seven-angle waypoints (rad) |
+| `check_path` | Rows of 14 arm angles and a dictionary of both hands’ angles, **all in radians** | Empty string for acceptance or a refusal reason |
+| `check_arm_path` | Side, arm path (rad), optional 14-angle start (rad) | Same check result |
+| `hand_path_problems` | Side, hand waypoints (deg) | Same check result |
+| `step_arm_joints` | Side, arm target (rad), optional hand target (deg) | `StepOutcome` |
+| `step_arm_path` | Side and arm waypoints (rad) | `StepOutcome` |
+| `step_path` | Arm paths (rad), optional hand paths (deg) and holding offsets (rad), keyed by side. Paths have equal length. | `StepOutcome` |
+| `step_hands` | Hand targets by side (deg) | `StepOutcome` |
+| `hold_at` | Side, arm target and optional holding offset (rad) | `StepOutcome` |
+| `press_after_stop` | Side and optional holding offset (rad) | Report with `words` describing the difference between commanded and measured TCP positions (mm). |
+
+### Perception and optional feedback
+
+| When needed | Method and input | Return | Example |
+|---|---|---|---|
+| Depth-enabled preset | `ego_depth()` | Head depth source with depth, masking and projection methods | [Depth reader](../we_robot/depth.py) |
+| Segmentation in the adapter | `segment`, `segment_many` with JPEG bytes and image points (px) | Masks and scores for one object or one per point. A local SAM service can supply these instead. | [ReferenceRobot](../we_harness/backends/reference.py) |
+| Robot filtering | `robot_points(stride)` | Sampled robot surface points in the base frame (m) | [ReferenceRobot](../we_harness/backends/reference.py) |
+| Holding error compensation | `holding_offset(side)` | Seven steady holding errors (rad). Defaults to zeros. | [Backend](../we_harness/backends/base.py) |
+| Table and joint feedback | `finger_over_table(side, hands_deg)`, `near_joint_limits(side, margin_deg)` | Lowest finger part and height (m) per target, or nearby joint limits as text, respectively | [SimJoints](../we_harness/backends/joints.py) |
+| Resource cleanup | `close()` | Release the adapter’s resources on exit. Override the default no-op for hardware. | [ReferenceRobot](../we_harness/backends/reference.py) |
+
+For the optional RealSense reader, supply a local `ego_depth.json`, calibrated colour transform and Linux V4L2 utilities. See [local SAM setup](assets.md#optional-segmentation) and [finger clearance](#finger-clearance).
 
 ## Hardware safety
 
@@ -120,7 +158,7 @@ def play_one_trial(backend, embodiment, authorize_start):
     )
 ```
 
-For a Cartesian adapter without depth, use `configs / "harness.v2-no-depth.json"`. If the [model requires a deployment file](models.md#choose-a-client), pass its parsed JSON as `deployment=` to `providers.make`. Use the same settings for preflight.
+For a Cartesian adapter without depth, use `configs / "harness.v2-no-depth.json"`. If the [model requires a deployment file](models.md#choose-a-client), pass its parsed JSON as `deployment=` to `providers.make`. Use the same settings for preflight. The protocol check uses the simulated joint adapter. For a Cartesian adapter, also check the actual tool list saved by `observe_only` before authorizing a trial.
 
 The helper sends the task instruction to the model and keeps the rubric for the judge. It calls `backend.close()` on exit, including on refusal or error. Implement the controller’s shutdown procedure in your adapter. If authorization is declined, the helper raises `PermissionError` before the model loop starts.
 

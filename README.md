@@ -44,7 +44,7 @@ On each turn the model sees images from the head and both wrist cameras, the rob
 | `note`, `recall`, `posture_sheet` | Keep a short memo, look again at earlier images, view the drawing of a posture. |
 | `done`, `give_up` | Report success, or stop because the task cannot be done. |
 
-[System prompt](prompts/system.v4.md) · [Hand postures](prompts/postures_v3.jpg) · [Tool definitions](we_harness/tools.py) · [Context](we_harness/context.py) · [Execution](we_harness/actions.py) · [Motion planning](we_harness/paths.py) · [Posture library](we_robot/hands/library.py)
+[Follow a turn](docs/harness.md) · [System prompt](prompts/system.v4.md) · [Hand postures](prompts/postures_v3.jpg) · [Tool definitions](we_harness/tools.py) · [Context](we_harness/context.py) · [Execution](we_harness/actions.py) · [Motion planning](we_harness/paths.py) · [Posture library](we_robot/hands/library.py)
 
 ## 1. Run the keyboard demo
 
@@ -87,7 +87,8 @@ Replace the [MuJoCo adapter](we_harness/backends/reference.py) with a Python ada
 
 1. [Choose an interface](docs/backend.md#integration-order) and [configure your station](configs/hardware-example/README.md).
 2. [Check the camera views](docs/backend.md#check-the-views) with motion disabled.
-3. [Run a task from your controller](docs/backend.md#wire-a-trial-in-python) using the [Python example](examples/integration.py).
+3. [Check the model protocol](docs/models.md#full-protocol-check) with the same model and harness preset.
+4. [Run a task from your controller](docs/backend.md#wire-a-trial-in-python) using the [Python example](examples/integration.py).
 
 > [!WARNING]
 > Before enabling motion, verify the [hardware safeguards](docs/backend.md#hardware-safety). Your controller must enforce limits and protective stops independently. Keep an operator at the emergency stop during physical trials.
@@ -102,6 +103,7 @@ For a physical trial, review the saved frames, mark each step and judge the fina
 
 | Guide | Covers |
 |---|---|
+| [How the harness works](docs/harness.md) | Decision loop, memory, time limits and outcomes |
 | [Robot assets](docs/assets.md) | Mesh sources, installation, offline setup, kinematics check, optional SAM 2.1 |
 | [Model settings](docs/models.md) | Presets, API clients, protocol checks, reasoning-effort presets |
 | [Configure a run](docs/configuration.md) | Harness presets and ablations, motion and grasp settings, simulation |

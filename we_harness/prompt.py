@@ -17,7 +17,7 @@ def load_embodiment(path: Path) -> dict[str, Any]:
     return json.loads(Path(path).read_text())
 
 
-def model_facts() -> list[str]:
+def model_facts(*, cartesian=False) -> list[str]:
     """Read joint ranges and hand dimensions from the same URDF used for motion checks and clipping."""
     try:
         from we_robot.kinematics import FINGERS, Hand
@@ -31,7 +31,8 @@ def model_facts() -> list[str]:
     lo, hi = ArmFK().limits()
     arm = ", ".join(f"J{i + 1} {np.degrees(lo[7 + i]):.0f}..{np.degrees(hi[7 + i]):.0f}" for i in range(7))
     out.append(f"- Arm joint ranges in the robot model (deg, both arms): {arm}. The controller's limits (under Arms above) are "
-               f"tighter, and J7's range shrinks as J6 bends; `set_arm_joints` clips a target to them (and reports it)")
+               "tighter, and J7's range shrinks as J6 bends"
+               + ("." if cartesian else "; `set_arm_joints` clips a target to them (and reports it)"))
     h = Hand("right")
     lo_h, hi_h = np.degrees(h.lower), np.degrees(h.upper)
     word = {"thumb": "thumb", "index_finger": "index", "middle_finger": "middle", "ring_finger": "ring", "pinky": "little"}
@@ -82,13 +83,13 @@ BUDGET_LINE_TIME_ONLY = ("- You have {max_minutes} minutes and no limit on the n
 
 def system_prompt(template: Path, embodiment: dict[str, Any], library, condition: str,
                   max_decisions: int | None, max_minutes: float, max_output_tokens: int | None = None,
-                  ablation: str | None = None) -> str:
+                  ablation: str | None = None, *, cartesian=False) -> str:
     from we_harness.ablation import embodiment_for
 
     embodiment = embodiment_for(embodiment, ablation)     # no_calibration: the camera facts without calibration
     emb_lines = [f"- Arms: {embodiment['arms']['model']}. {embodiment['arms']['tcp']}. {embodiment['arms']['known_limits']}.",
                  f"- Hands: {embodiment['hands']['model']}. Joint order: {embodiment['hands']['joint_order']}. {embodiment['hands']['gloves']}."]
-    emb_lines += model_facts()
+    emb_lines += model_facts(cartesian=cartesian)
     emb_lines += [f"- Measured: {m}." for m in embodiment["hands"]["measured"]]
     emb_lines += [f"- Camera {k}: {v}." for k, v in embodiment["cameras"].items()]
     box = embodiment["arms"]["workspace_box_m"]
@@ -168,6 +169,9 @@ def system_prompt(template: Path, embodiment: dict[str, Any], library, condition
     from we_harness.ablation import prompt_template
 
     text = prompt_template(Path(template).read_text(), ablation)
+    if cartesian:
+        from .cartesian import adapt_prompt
+        text = adapt_prompt(text)
     if max_decisions is None:      # no decision limit: the budget line states the time only
         if BUDGET_LINE not in text:
             raise ValueError(f"{template}: no budget line to rewrite for a run without a decision limit")
