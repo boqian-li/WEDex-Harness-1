@@ -154,7 +154,9 @@ def test_read_score_and_chord(tmp_path):
     assert result["task"] == "keyboard" and result["joints"] == 54 and result["tools"] == 15
     assert (output / ".gitignore").read_text().strip() == "*"
     assert (output / "depth/0001.npy").is_file()
-    assert json.loads((output / "metrics.json").read_text())["judgment"]["success"] is None
+    metrics = json.loads((output / "metrics.json").read_text())
+    assert metrics["judgment"]["success"] is None
+    assert metrics["run"]["mode"] == "simulation" and not metrics["end"]["counts_for_rates"]
     with pytest.raises(FileExistsError):
         simulate(output)
     assert result["ok"] and result["chord"] and result["released"]
@@ -354,3 +356,43 @@ def test_no_followup_after_stop(robot, tmp_path, monkeypatch, mode):
     assert events == (["path"] if mode == "fault_after_path" else ["path", "stop"])
     assert result.report["stop"] == "safety_stop" and not result.ok
     assert ep.ex.state.safety_stopped
+
+
+def test_trial_example_runs_and_leaves_grading_to_reviewer(tmp_path, monkeypatch):
+    from examples.integration import run_trial
+    from we_harness import HARNESS_ROOT
+    from we_harness.metrics import write_metrics
+
+    task = json.loads((HARNESS_ROOT / "tasks/tasks.json").read_text())[0]
+    out = tmp_path / "trial"
+    provider = Scripted([("done", {"claim": "Finished."})])
+    robot = ReferenceRobot()
+    callbacks = []
+    close = robot.close
+
+    def close_and_record():
+        callbacks.append("closed")
+        close()
+
+    def authorize(task_id, instruction):
+        callbacks.append((task_id, instruction))
+        return True
+
+    monkeypatch.setattr(robot, "close", close_and_record)
+    result = run_trial(robot, robot.embodiment, provider, task_id=task["id"], output=out,
+                       authorize_start=authorize, repeat=2)
+    assert result.outcome == "model_done"
+    assert callbacks == [(task["id"], task["instruction"]), "closed"]
+    assert provider.seen and task["instruction"] in str(provider.seen[0])
+    assert task["overall"] not in str(provider.seen)
+    label_path = out / "label.json"
+    label = json.loads(label_path.read_text())
+    assert label["success"] is None
+    assert label["steps"] == [{"name": s, "success": None} for s in task["steps"]]
+    first = json.loads((out / "metrics.json").read_text())
+    assert first["run"]["mode"] == "run" and first["run"]["repeat"] == 2
+    assert first["judgment"]["success"] is None
+    label["success"] = False
+    label_path.write_text(json.dumps(label))
+    graded = write_metrics(out)
+    assert graded["judgment"]["success"] is False and graded["end"]["counts_for_rates"]

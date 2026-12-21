@@ -19,10 +19,12 @@ from .tools import toolset
 
 def build_episode(*, backend: Backend, provider: Provider, task: str, embodiment: dict,
                   output: Path, task_id: str | None = None, category: str | None = None,
-                  repeat: int | None = None, max_decisions: int | None = None,
+                  repeat: int | None = None, max_decisions: int | None = None, mode: str = "run",
                   config: Path = HARNESS_ROOT / "configs/harness.v2.json") -> Episode:
     """Build from trusted local inputs. The adapter owns motion authorization and interlocks."""
     from we_robot.kinematics import REFERENCE
+    if mode not in {"run", "simulation", "observation"}:
+        raise ValueError("Expected run, simulation or observation mode")
     if not REFERENCE or not backend.envelope:
         raise ValueError("A reference-layout URDF and a validated robot safety envelope are required")
     from .backends.contract import validate_backend
@@ -86,7 +88,7 @@ def build_episode(*, backend: Backend, provider: Provider, task: str, embodiment
     evidence = Evidence(output)
     if hasattr(backend, "ego_depth"):
         backend.depth_sink = output / "depth"
-    evidence.provenance({"harness": h}, {"task": task, "task_id": task_id, "category": category,
+    evidence.provenance({"harness": h}, {"mode": mode, "task": task, "task_id": task_id, "category": category,
                         "repeat": repeat, "provider": provider.describe(),
                         "backend": {"backend": backend.name},
                         "system_prompt_sha256": hashlib.sha256(system.encode()).hexdigest()})
@@ -118,7 +120,7 @@ def simulate(output: Path, *, provider=None, seed=0, video=False, task="keyboard
         if tool_tour:
             instruction += backend.keys.tour
         ep = build_episode(backend=backend, provider=client, task=instruction, output=output,
-                           embodiment=backend.embodiment, task_id=task, category="simulation", repeat=1,
+                           embodiment=backend.embodiment, task_id=task, category="simulation", repeat=1, mode="simulation",
                            max_decisions=max_decisions, config=config)
         ep.ev.write_json("scene.json", {"seed": seed, "targets": {s:p.tolist() for s,p in backend.targets.items()},
                                         "segmentation": segmentation, "table_z_m": backend.table_z,

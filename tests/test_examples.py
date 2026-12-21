@@ -166,3 +166,25 @@ def test_asset_integrity(tmp_path):
     (tmp_path / "LICENSE").write_text("incomplete")
     with pytest.raises(ValueError, match="Missing or modified"):
         verify_public(tmp_path, "arms")
+
+
+@pytest.mark.parametrize("case,error", [("unknown", ValueError), ("declined", PermissionError),
+                                        ("existing", FileExistsError), ("fault", RuntimeError)])
+def test_trial_example_closes_on_failure(tmp_path, case, error, monkeypatch):
+    from unittest.mock import Mock
+    from examples import integration
+
+    backend = Mock()
+    provider = Mock()
+    build = Mock(side_effect=RuntimeError("Observation unavailable"))
+    monkeypatch.setattr(integration, "build_episode", build)
+    authorize = Mock(return_value=case == "fault")
+    out = tmp_path if case == "existing" else tmp_path / "trial"
+    with pytest.raises(error):
+        integration.run_trial(backend, {}, provider, output=out, authorize_start=authorize,
+                              task_id="unknown" if case == "unknown" else "T01")
+    assert authorize.call_count == int(case in {"declined", "fault"})
+    assert build.call_count == int(case == "fault")
+    backend.close.assert_called_once_with()
+    provider.complete.assert_not_called()
+    assert not (out / "label.json").exists()

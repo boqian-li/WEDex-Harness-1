@@ -164,7 +164,9 @@ def test_external_observation_only(tmp_path):
     out = tmp_path / "run"
     result = observe_only(Fixture(), json.loads((root / "tests/schematic.json").read_text()), out)
     assert result.outcome == "gave_up", result.reason
-    assert json.loads((out / "metrics.json").read_text())["run"]["task_id"] == "T01"
+    metrics = json.loads((out / "metrics.json").read_text())
+    assert metrics["run"]["task_id"] == "T01"
+    assert metrics["run"]["mode"] == "observation" and not metrics["end"]["counts_for_rates"]
 
 
 @offline
