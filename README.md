@@ -14,9 +14,9 @@ Clips from <i>Who Am I?</i> · <a href="https://worldengine.ai/wedex/">Watch the
 
 </div>
 
-Seven models took on [33 tasks](tasks/README.md) with a real robot, from putting fruit in a bowl to tying a knot. This repository includes the prompt, 15 tools, motion checks and scoring code used in [WEDex](https://worldengine.ai/wedex/). Try the harness in MuJoCo, then connect it to your own robot through a Python adapter.
+Seven models tackled [33 tasks](tasks/README.md) on a real robot, from putting fruit in a bowl to tying a knot. Try the same harness in MuJoCo, then connect it to your own robot.
 
-**[1. Run the demo](#1-run-the-keyboard-demo)** · **[2. Use your API key](#2-run-with-your-own-model)** · **[3. Connect your robot](#3-connect-your-robot)** · [Tasks](tasks/README.md) · [Documentation](#-documentation)
+**[1. Run the demo](#1-run-the-keyboard-demo)** · **[2. Use your API key](#2-run-with-your-own-model)** · **[3. Connect your robot](#3-connect-your-robot)** · [Documentation](#-documentation)
 
 ## 🏆 Results
 
@@ -34,23 +34,42 @@ Each model gets 10 trials per task on hardware with the full harness and high re
 
 ## 🧠 How it works
 
-On each turn the model sees images from the head and both wrist cameras, the robot state and the last turn’s results. It can make up to six tool calls. Only one can move the robot. For example, the model can locate a key, save the melody and move a fingertip in one turn. The harness checks the motion and reports where the finger stopped.
+Each turn starts with the robot’s state, images from the head and both wrists, and the previous turn’s results. The model can make up to six tool calls. Only one call can move the robot.
+
+For example, the model can locate a key, save the melody and move a fingertip toward the key in one turn. The [harness](docs/harness.md) checks the calls, runs them in order and reports where the finger stopped.
+
+<details>
+<summary>Explore all 15 tools</summary>
 
 | Tools | What they do |
 |---|---|
-| `scan_scene`, `locate`, `measure_object` | Segment and measure the objects on the table, find a 3D point from pixels, measure an object or one of its parts. |
-| `move_palm`, `move_both`, `set_arm_joints` | Move a chosen point of one hand or of both hands to a target, or set the seven joints of an arm. |
-| `set_hand_shape`, `close_hand`, `set_hand_joints`, `move_fingertip` | Choose a posture from the hand library, close it until the fingers stop, set finger joints directly or move a fingertip. |
-| `note`, `recall`, `posture_sheet` | Keep a short memo, look again at earlier images, view the drawing of a posture. |
-| `done`, `give_up` | Report success, or stop because the task cannot be done. |
+| `scan_scene`, `locate`, `measure_object` | Find objects, turn image coordinates into 3D points and measure objects or their parts. |
+| `move_palm`, `move_both`, `set_arm_joints` | Move one or both hands to a target or set an arm’s joint angles. |
+| `set_hand_shape`, `close_hand`, `set_hand_joints`, `move_fingertip` | Choose a [hand posture](prompts/postures_v3.jpg), close the hand, set finger joints or move a fingertip. |
+| `note`, `recall`, `posture_sheet` | Save a memo, retrieve earlier images or view a posture drawing. |
+| `done`, `give_up` | Claim success or explain why the task cannot be completed. |
 
-[Follow a turn](docs/harness.md) · [System prompt](prompts/system.v4.md) · [Hand postures](prompts/postures_v3.jpg) · [Tool definitions](we_harness/tools.py) · [Context](we_harness/context.py) · [Execution](we_harness/actions.py) · [Motion planning](we_harness/paths.py) · [Posture library](we_robot/hands/library.py)
+[System prompt](prompts/system.v4.md) · [Tool definitions](we_harness/tools.py)
+
+</details>
+
+### Harness ablations
+
+The **full harness** gives the model preset hand shapes, depth and calibrated camera views. We tested three variations on 19 core tasks.
+
+- **No postures** removes preset hand shapes. The model controls fingers directly.
+- **No depth** keeps all three RGB views and camera calibration. The model can still triangulate 3D points.
+- **No calibration** removes both depth and the mapping from image pixels to robot coordinates.
+
+The full harness is the default. To [switch presets](docs/configuration.md), add an option such as `--harness configs/harness.v2-no-depth.json` to the model’s simulation command. The script and guided tour always use the full harness.
 
 ## 1. Run the keyboard demo
 
-Start with a **local script**. No API key or hardware is needed. Four colored lights show a melody. The script reads the first camera image, plays the notes from memory, presses the two outer keys together and lifts both fingers.
+This [scripted demo](examples/keyboard/README.md) runs locally without a robot or API key. The script reads four colored lights, plays the melody from memory, then presses the two outer keys together and lifts both fingers.
 
-Install [uv](https://docs.astral.sh/uv/) and an OpenGL runtime (EGL on headless Linux). Use Python 3.11 or later. To record video, install FFmpeg with libx264 and AAC. Run from the repository root.
+You’ll need [uv](https://docs.astral.sh/uv/), Python 3.11 or later and an OpenGL runtime (EGL on headless Linux). For video, install FFmpeg with libx264 and AAC.
+
+Run these commands from the repository root. They install the Python dependencies, download and assemble the robot model, then run the demo.
 
 ```sh
 uv sync --locked
@@ -58,13 +77,11 @@ uv run --locked python scripts/download_assets.py
 uv run --locked python -m we_harness sim --video --out outputs/keys
 ```
 
-Open `outputs/keys/keyboard.mp4` and look for `"ok": true` in `outputs/keys/simulation.json`. Omit `--video` to skip FFmpeg. For another melody and keyboard position, add `--seed 17` and choose a fresh `--out` path.
-
-[Watch the recordings](examples/keyboard/README.md) · [Install assets offline](docs/assets.md#offline-installation) · [Verify the installation](docs/configuration.md#verify-the-installation)
+Watch `outputs/keys/keyboard.mp4` and check for `"ok": true` in `outputs/keys/simulation.json`. To run without FFmpeg, omit `--video`. For a different melody, add `--seed 17` and choose a new output directory.
 
 ## 2. Run with your own model
 
-Keep the same keyboard and let the model choose its moves. This Bash example uses GPT-6.3 Astra. It prompts for an OpenAI API key without echoing it. Both the protocol check and the run use paid requests. The demo starts only if the check passes.
+After step 1, let a model play the same keyboard. This Bash example asks for your OpenAI API key without displaying it. It checks GPT-6.3 Astra’s tool use and starts the demo if the check passes. Both steps use paid requests. For Claude or Gemini, see [model setup](docs/models.md#choose-a-client).
 
 ```bash
 (
@@ -77,25 +94,25 @@ Keep the same keyboard and let the model choose its moves. This Bash example use
 )
 ```
 
-Watch `outputs/free/keyboard.mp4`. In `simulation.json`, `task_success` tells you whether the robot played the melody and chord correctly and released the keys. The `outcome` field tells you how the run ended. For example, `model_done` means the model claimed success. The default budget is 40 minutes. Add `--max-decisions 20` to the simulation command for a shorter trial.
+Watch `outputs/free/keyboard.mp4`. In `outputs/free/simulation.json`, `task_success` tells you whether the model played the sequence correctly and released the keys. The `outcome` field tells you how the run ended. For example, `model_done` means the model claimed success.
 
-For a guided run, add `--tool-tour` and use a new output directory. The prompt asks the model to try specific tools while it plays. See [model setup](docs/models.md#choose-a-client) for Claude, Gemini and other presets.
+The default budget is 40 minutes. Add `--max-decisions 20` to cap the run at 20 turns or `--tool-tour` for a guided demo. Use a fresh output directory for each run.
 
 ## 3. Connect your robot
 
-Replace the [MuJoCo adapter](we_harness/backends/reference.py) with a Python adapter for your controller. You supply the drivers, camera streams, hand–eye calibration and operator controls. The full set of 15 tools uses joint trajectories, calibrated depth and segmentation.
+Write a Python adapter for your controller and supply the drivers, camera streams, hand–eye calibration and operator controls. The full set of 15 tools uses joint trajectories, calibrated depth and segmentation.
 
 1. [Choose an interface](docs/backend.md#integration-order) and [configure your station](configs/hardware-example/README.md).
 2. [Check the camera views](docs/backend.md#check-the-views) with motion disabled.
 3. [Check the model protocol](docs/models.md#full-protocol-check) with the same model and harness preset.
-4. [Run a task from your controller](docs/backend.md#wire-a-trial-in-python) using the [Python example](examples/integration.py).
+4. [Run a task from your controller](docs/backend.md#wire-a-trial-in-python) and review the saved frames.
 
 > [!WARNING]
 > Before enabling motion, verify the [hardware safeguards](docs/backend.md#hardware-safety). Your controller must enforce limits and protective stops independently. Keep an operator at the emergency stop during physical trials.
 
 ## 🧩 Tasks and scoring
 
-The [33 physical tasks](tasks/README.md) include a starting photo, an instruction and a scoring rubric. The 19 starred tasks also appear in the ablations. The keyboard is a separate simulation demo with automatic scoring.
+The [33 physical tasks](tasks/README.md) include a starting photo, an instruction and a scoring rubric. Stars mark the 19 tasks used for [ablations](#harness-ablations). The keyboard is a separate simulation demo with automatic scoring.
 
 For a physical trial, review the saved frames, mark each step and judge the final outcome in `label.json`. Then [refresh the metrics and compare runs](docs/metrics.md#review-a-physical-run). Keep run directories private. They contain images, prompts and model replies.
 
@@ -104,9 +121,9 @@ For a physical trial, review the saved frames, mark each step and judge the fina
 | Guide | Covers |
 |---|---|
 | [How the harness works](docs/harness.md) | Decision loop, memory, time limits and outcomes |
-| [Robot assets](docs/assets.md) | Mesh sources, installation, offline setup, kinematics check, optional SAM 2.1 |
+| [Robot assets](docs/assets.md) | Mesh sources, installation and optional SAM 2.1 |
 | [Model settings](docs/models.md) | Presets, API clients, protocol checks, reasoning-effort presets |
-| [Configure a run](docs/configuration.md) | Harness presets and ablations, motion and grasp settings, simulation |
+| [Configure a run](docs/configuration.md) | Presets, motion settings and installation checks |
 | [Score a run](docs/metrics.md) | Simulation results, human labels, metrics and run comparisons |
 | [Connect a backend](docs/backend.md) | Backend interface, hardware safety, contact feedback, coordinate conventions |
 | [Set up a physical robot](configs/hardware-example/README.md) | Station files, table and depth fit, hand mounts, joint corrections |
