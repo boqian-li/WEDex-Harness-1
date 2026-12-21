@@ -49,6 +49,17 @@ def test_ablation(ablation, count):
     assert ("locate" in names) == (ablation != "no_calibration")
 
 
+def test_depth_ablation_keeps_arm_feedback_in_older_hardware_profiles():
+    from we_harness.ablation import embodiment_for
+
+    tracking = "The arm can drift"
+    fact = f"From a located point to a fingertip moved there, the offset varied (head depth). {tracking}"
+    setup = {"hands": {"measured": [fact]}, "cameras": {}}
+    for ablation in ("no_depth", "no_calibration"):
+        assert embodiment_for(setup, ablation)["hands"]["measured"] == [tracking]
+    assert setup["hands"]["measured"] == [fact]
+
+
 @offline
 def test_projection():
     s = Schematic().snapshot()

@@ -36,12 +36,6 @@ CHANGE_MIN_AREA_M2 = 0.0002   # ... over at least 2 cm2 (smaller is depth noise)
 ROBOT_NEAR_M = 0.03        # cells this close (xy) to the robot are not judged for changes (its own motion moves them)
 REPORT_M = 0.03            # list what comes within 3 cm, and everything entered
 
-HEADER = ("These distances are information with errors: usually about 1 cm (the camera-to-arm calibration, depth "
-          "noise, the 2.5 mm map), and a measurement holds only the side the head camera sees. Whether to touch "
-          "something and how to move are your decisions. Any motion or contact can move objects; a measurement "
-          "made before it may have become invalid and changed, so measure again when it matters.")
-
-
 @dataclass
 class Thing:
     key: str                     # "id:3", "unnamed:<k>", "unseen"
@@ -481,8 +475,6 @@ def report_lines(aps: list[Approach], hm: HeightMap, profiles: int = 3) -> dict[
                        f"({what}) and goes no deeper into {'them' if len(lst) > 1 else 'it'} along the way; not listed "
                        f"in closest")
     head = finger_headline(aps)
-    # HEADER's facts are in the system prompt once (`clearance`), not in
-    # every motion's report
     return {**({"fingers_at_objects": head} if head else {}),
             "closest": lines or ["nothing within 3 cm, and nothing entered" + (" beyond already_in_at_start"
                                                                               if already else "")],

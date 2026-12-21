@@ -252,7 +252,7 @@ def embodiment_for(embodiment: dict[str, Any], ablation: str | None) -> dict[str
     if not depth_off(ablation):
         return embodiment
     e = copy.deepcopy(embodiment)
-    # The reference localization measurement used head depth. Keep arm tracking accuracy.
+    # Older hardware profiles combined depth-based localization and arm tracking in one entry.
     measured = [_LOCATED_CHAIN.sub("", m) for m in e["hands"]["measured"]]
     e["hands"]["measured"] = measured
     if not calibration_off(ablation):

@@ -737,7 +737,7 @@ def _scene_lines(executor, snap) -> list[str]:
     except Exception:  # noqa: BLE001 - information only
         near = {}
     if any(near.values()):
-        out.append("Closest to each hand now (from what the head camera sees; information, errors about 1 cm): "
+        out.append("Closest to each hand now (estimated from the head camera): "
                    + "; ".join(f"{s}: " + (", ".join(v) or "nothing within 10 cm") for s, v in near.items()))
     return out
 

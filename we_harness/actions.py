@@ -67,7 +67,7 @@ class ActionConfig:
     direct_step_deg: float = 10.0      # set_hand_joints / move_fingertip: finger travel per step, each step watched for a
                                        # finger that stops following
     direct_stop_min_command_deg: float = 4.0  # a finger "stopped" in a step: commanded at least this, moved < stall_ratio
-    direct_stop_lag_deg: float = 4.0          # of it, and now this far behind its command (free fingers end ~2 deg short)
+    direct_stop_lag_deg: float = 4.0          # of it, and now this far behind its command
     shape_tip_floor_m: float | None = None     # pre-check floors for a shape change; None = the station envelope's
     shape_camera_floor_m: float | None = None  # tip_floor_m / housing_floor_m (one source with the gate)
     refuse_finger_contact: bool = False  # Report finger proximity by default.

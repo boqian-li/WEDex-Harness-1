@@ -45,22 +45,20 @@ def test_reference_hand_facts_follow_the_configuration(robot):
     setup = robot.embodiment.copy()
     setup["hands"] = json.loads((HARNESS_ROOT / "configs/hardware-example/robot.json").read_text())["hands"]
     facts = setup["hands"]["measured"]
-    assert len(facts) == 5
     template = HARNESS_ROOT / "prompts/system.v4.md"
 
     for condition in (None, "no_depth", "no_postures", "no_calibration"):
         text = system_prompt(template, setup, library, "multifinger", None, 40, ablation=condition)
         assert setup["hands"]["gloves"] in text
-        assert "The arm itself ends within" in text
-        assert (facts[3] in text) == (condition in (None, "no_postures"))
-        assert all(fact in text for fact in facts[:3] + facts[4:])
+        assert all(fact in text for fact in facts)
+        assert ("when marking a point in an image" in text) == (condition != "no_calibration")
+        assert ("These distances are estimates" in text) == (condition in (None, "no_postures"))
         if condition:
             assert not audit_text(text, condition)
 
     setup["hands"].update(gloves="Bare fingers", measured=[])
     text = system_prompt(template, setup, library, "multifinger", None, 40)
     assert "Bare fingers" in text and "knit" not in text
-    assert "a hand moved to a located point ends within" not in text
     assert all(fact not in text for fact in facts)
 
 

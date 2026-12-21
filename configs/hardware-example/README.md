@@ -31,7 +31,7 @@ Keep the input files, images and results on your own machine. When importing an 
 
 ### Hand measurements
 
-The reference robot wears knit gloves; describe your own setup in `hands.gloves` in `robot.json`. The five entries in `hands.measured` are observations from the reference robot. Replace them with your own measurements, or use `[]` until you have them. Both fields go into the model's prompt.
+The reference robot wears knit gloves; describe your own setup in `hands.gloves` in `robot.json`. Use `hands.measured` for observations about your robot, such as how closely the fingers follow commands. Replace the examples with your observations or use `[]` until you have them. Both fields go into the model's prompt.
 
 For calibration, set `glove_mm` in `measurements.json` to the compressed glove thickness at contact (2 mm in the example). The 8 mm fingertip offset given in the prompt also includes the finger geometry. The silhouette fitter expects dark gloves against a light background.
 

@@ -289,7 +289,7 @@ class EgoDepth:
         """Measure the object under a colour pixel: the connected cluster of depth points standing above the
         table around that point (grid flood fill in x-y over points higher than above_m), and its upright
         shape: top height, centre, a cylinder radius and an oriented box (x-y size and yaw). The depth camera
-        sees only the surfaces facing it, so sizes are measured on the visible side (good to ~1 cm)."""
+        sees only the surfaces facing it, so sizes are measured on the visible side."""
         seed, n = self.point_at(K, dist, pixel)
         if seed is None:
             return None
