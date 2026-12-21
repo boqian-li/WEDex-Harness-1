@@ -1,4 +1,4 @@
-"""Model-facing capabilities of the Cartesian adapter. Joint episodes keep the original v4 prompt."""
+"""Model-facing capabilities of the Cartesian adapter. Joint-only fields are omitted here."""
 from .ablation import _apply
 
 
@@ -12,7 +12,6 @@ def adapt_prompt(template: str) -> str:
     if "with `posture`, `reference_at`" in template:
         edits.extend([
             ("cut", " A posture's reference point where the fingers stand now", "\n"),
-            ("cut", "; or let `move_palm` change it on the way", ". `dry_run` shows the plan"),
         ])
     if "Every motion's report has a `clearance` section" in template:
         edits.extend([
@@ -41,7 +40,7 @@ def adapt_prompt(template: str) -> str:
     return _apply(template, edits)
 
 
-def adapt_tools(tools: list[dict], backend, step_m: float) -> None:
+def adapt_tools(tools: list[dict], backend, actions) -> None:
     """Restrict the episode's private schema copy. Reject unsupported inputs during validation."""
     for tool in tools:
         schema = tool["input_schema"]
@@ -68,11 +67,11 @@ def adapt_tools(tools: list[dict], backend, step_m: float) -> None:
                 props["reference_at"]["description"] = (
                     "Use the reference of the current posture at this parameter value without changing the fingers, or null."
                 )
-            limit = min(10., 1000 * min(backend.max_step_m, step_m))
+            limit = min(10., 1000 * min(backend.max_step_m, actions.step_m))
             if getattr(backend, "supports_probe", False) and limit >= .5:
                 props["until_blocked_mm"]["description"] = (
                     f"Probe in increments of 0.5 to {limit:g} mm. Use a straight translation without "
-                    "approach or rotation. Stop when the hand stops following. Use null for a normal move."
+                    f"approach or rotation. {actions.probe_rule} Use null for a normal move."
                 )
             else:
                 remove.add("until_blocked_mm")

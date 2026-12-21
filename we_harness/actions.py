@@ -96,6 +96,36 @@ class ActionConfig:
     hook_hold_lead_deg: float = 8.0    # Ease excess joint lead to reduce sustained load after closing.
     hook_hold_no_open_deg: float = 1.0  # ... the eased command stays at least this close to past the measured joints
 
+    @property
+    def contact_window(self) -> str:
+        n = self.contact_confirm_steps
+        return "1 step" if n == 1 else f"{n} consecutive steps"
+
+    @property
+    def probe_rule(self) -> str:
+        # Arm probes use a fixed two-step check, independent of finger contact confirmation.
+        return (f"An increment counts as slow when the hand travels less than {100 * self.until_blocked_ratio:g}% "
+                "of the commanded distance. The probe stops after two consecutive slow steps or a controller stall.")
+
+    def prompt_fields(self) -> dict:
+        """Values shared by the system prompt and tool descriptions, in user-facing units."""
+        return {
+            "max_off_line_cm": 100 * self.max_off_line_m,
+            "probe_rule": self.probe_rule,
+            "shape_motion": ("The wrist can move to keep the reference point in place as the fingers change shape."
+                             if self.keep_reference else
+                             "The wrist stays still, so the reference point can shift as the fingers change shape."),
+            "finger_route_rule": ("The precheck rejects the change if it finds no route without finger contact."
+                                  if self.refuse_finger_contact else
+                                  "The precheck warns if it finds no route without finger contact."),
+            "contact_window": self.contact_window,
+            "contact_lag_deg": self.contact_lag_deg,
+            "contact_follow_percent": 100 * self.contact_follow_share,
+            "stall_percent": 100 * self.stall_ratio,
+            "thumb_stage_step": self.thumb_stage_step,
+            "hook_hold_lead_deg": self.hook_hold_lead_deg,
+            "max_squeeze_mm": self.max_squeeze_mm,
+        }
 
 
 def _with_outcome(name: str, rep: dict) -> dict:
@@ -2142,7 +2172,7 @@ class Executor(SceneTools, PathTools):
             out.append(f"lag rule: its flexion joints {t['lag']:.1f} deg behind the command and the lag growing while the "
                        f"finger no longer followed")
         if "travel" in t["rules"]:
-            out.append(f"travel rule: it moved less than {self.cfg.stall_ratio:.0%} of its commanded travel")
+            out.append(f"travel rule: it moved less than {100 * self.cfg.stall_ratio:g}% of its commanded travel")
         return "; ".join(out)
 
     def _all_fingers_stopped(self, track, fingers, last_step: bool) -> dict[str, Any] | None:
@@ -3031,10 +3061,10 @@ class Executor(SceneTools, PathTools):
                           if contact_post else
                           "all_closing_fingers_stopped = the closing fingers all stopped following and the hand holds the "
                           "command of that step")
-                         + f"; finger_stops gives each finger and the rule that stopped it, on two steps in a row (lag "
+                         + f"; finger_stops gives each finger and the rule that stopped it, over {self.cfg.contact_window} (lag "
                            f"rule: its flexion joints at least {self.cfg.contact_lag_deg:g} deg behind the command, the lag "
-                           f"growing while the finger follows less than {self.cfg.contact_follow_share:.0%} of the "
-                           f"commanded motion; travel rule: it moved less than {self.cfg.stall_ratio:.0%} of its "
+                           f"growing while the finger follows less than {100 * self.cfg.contact_follow_share:g}% of the "
+                           f"commanded motion; travel rule: it moved less than {100 * self.cfg.stall_ratio:g}% of its "
                            f"commanded travel); with more than two closing fingers, a finger that did not move in the "
                            f"last two steps counts with the stopped ones. Once all count as stopped the command stops "
                            f"advancing (it never runs on to the target) and squeeze_mm, if given, closes it that much "

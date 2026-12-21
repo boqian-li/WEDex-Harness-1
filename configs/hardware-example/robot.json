@@ -117,7 +117,7 @@
       "The fingertip point used in state, move_fingertip and move_palm is the centre of the end face of the last finger link. With the palm down, the nail tip is about 7 mm above that point and the glove pad about 8 mm below it. The glove extends 3–4 mm past the end. At table contact, the reported fingertip height is about 8 mm",
       "Finger joints can fall short of small commanded movements. move_fingertip uses feedback to correct the fingertip position",
       "The arm can settle slightly away from its commanded position",
-      "A finger pushed a strawberry and an empty bottle over without stalling the arm or triggering a contact report"
+      "A light object can slide or tip over before the arm detects contact"
     ]
   },
   "rules": {

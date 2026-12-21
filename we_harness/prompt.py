@@ -11,6 +11,7 @@ import numpy as np
 from we_harness import HARNESS_ROOT
 from we_harness import geometry as g
 from we_harness.backends.base import Snapshot
+from we_harness.context import MEMO_MAX_CHARS
 
 
 def load_embodiment(path: Path) -> dict[str, Any]:
@@ -83,8 +84,10 @@ BUDGET_LINE_TIME_ONLY = ("- You have {max_minutes} minutes and no limit on the n
 
 def system_prompt(template: Path, embodiment: dict[str, Any], library, condition: str,
                   max_decisions: int | None, max_minutes: float, max_output_tokens: int | None = None,
-                  ablation: str | None = None, *, cartesian=False) -> str:
+                  ablation: str | None = None, *, cartesian=False, actions=None,
+                  memo_max_chars: int = MEMO_MAX_CHARS) -> str:
     from we_harness.ablation import embodiment_for
+    from we_harness.actions import ActionConfig
 
     embodiment = embodiment_for(embodiment, ablation)     # no_calibration: the camera facts without calibration
     emb_lines = [f"- Arms: {embodiment['arms']['model']}. {embodiment['arms']['tcp']}. {embodiment['arms']['known_limits']}.",
@@ -166,17 +169,21 @@ def system_prompt(template: Path, embodiment: dict[str, Any], library, condition
                          + (f". Axes: {ax}" if ax else ". No axis of its own")
                          + (f". Geometry: {use}" if use else ""))
         postures = "\n".join(lines)
-    from we_harness.ablation import prompt_template
+    from we_harness.ablation import omit_inline_shape_prompt, prompt_template
 
+    actions = actions or ActionConfig()
     text = prompt_template(Path(template).read_text(), ablation)
     if cartesian:
         from .cartesian import adapt_prompt
         text = adapt_prompt(text)
+    if cartesian or not actions.shape_on_the_way:
+        text = omit_inline_shape_prompt(text)
     if max_decisions is None:      # no decision limit: the budget line states the time only
         if BUDGET_LINE not in text:
             raise ValueError(f"{template}: no budget line to rewrite for a run without a decision limit")
         text = text.replace(BUDGET_LINE, BUDGET_LINE_TIME_ONLY)
     return text.format(
+        **actions.prompt_fields(), memo_max_chars=memo_max_chars,
         max_decisions=max_decisions, max_minutes=f"{max_minutes:g}", frame=embodiment["frame"],
         # Include reasoning in the per-reply output budget.
         output_limit=(f" Each reply has at most {max_output_tokens} output tokens, your thinking included; a reply cut "

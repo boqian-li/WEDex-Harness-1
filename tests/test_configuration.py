@@ -68,6 +68,69 @@ def test_full_check(suffix, count):
     assert out["reasoning_replays"] == 0 and "usage" not in out["checks"]
 
 
+def test_action_descriptions_are_local_to_each_run():
+    from we_harness.tools import toolset
+
+    defaults = toolset("multifinger")
+    custom = ActionConfig(contact_confirm_steps=1, stall_ratio=.325, max_squeeze_mm=0)
+    tools = {t["name"]: t for t in toolset("multifinger", actions=custom)}
+    close = tools["close_hand"]
+    assert "1 step " in close["description"] and "32.5%" in close["description"]
+    assert "0..0 " in close["input_schema"]["properties"]["squeeze_mm"]["description"]
+    assert "slip" in close["input_schema"]["properties"]["start_from"]["description"]
+    assert toolset("multifinger") == defaults
+    assert "40%" in json.dumps(defaults)
+    assert "The precheck warns" in tools["set_hand_shape"]["description"]
+    strict = toolset("multifinger", actions=ActionConfig(refuse_finger_contact=True))
+    assert "The precheck rejects" in json.dumps(strict)
+
+
+@assembled
+@pytest.mark.parametrize("ablation", [None, "no_depth", "no_postures", "no_calibration"])
+def test_model_sees_action_overrides(tmp_path, ablation):
+    from contextlib import closing
+    from we_harness.ablation import audit_text
+    from we_harness.backends.reference import ReferenceRobot
+    from we_harness.providers.scripted import Scripted
+    from we_harness.runner import build_episode
+
+    actions = dict(stall_ratio=.325, contact_lag_deg=9.5, contact_follow_share=.615, contact_confirm_steps=3,
+                   until_blocked_ratio=.425, max_off_line_m=.021, hook_hold_lead_deg=7.5, thumb_stage_step=.04,
+                   max_squeeze_mm=12.5, keep_reference=True, shape_on_the_way=False)
+    cfg = tmp_path / "custom.json"
+    cfg.write_text(json.dumps(dict(actions=actions, ablation=ablation, context={"memo_max_chars": 350})))
+    with closing(ReferenceRobot()) as robot:
+        robot.supports_probe = True
+        for mode in ("joint", "tcp"):
+            robot.step_mode = mode
+            ep = build_episode(backend=robot, embodiment=robot.embodiment, provider=Scripted([]),
+                               task="Inspect the tools", output=tmp_path/mode, mode="observation", config=cfg)
+            assert all(getattr(ep.ex.cfg, k) == v for k, v in actions.items())
+            assert ep.system == (tmp_path/mode/"system_prompt.txt").read_text()
+            assert ep.tools == json.loads((tmp_path/mode/"tools.json").read_text())
+            interface = ep.system + json.dumps(ep.tools)
+            assert "shape_on_the_way" not in interface
+            assert "350 characters" in ep.system and "350 characters" in ep.by_name["note"]["description"]
+            if ablation:
+                assert not audit_text(ep.system, ablation)
+            palm = ep.by_name["move_palm"]
+            assert "42.5%" in json.dumps(palm)
+            assert ("2.1 cm" in ep.system) == (mode == "joint")
+            if mode == "joint":
+                for name in ("move_palm", "move_both"):
+                    props = ep.by_name[name]["input_schema"]["properties"]
+                    assert "2.1 cm" in props["allow_arm_swing"]["description"]
+            if ablation == "no_postures":
+                assert "close_hand" not in ep.by_name and "32.5%" not in ep.system
+                continue
+            assert "32.5%" in ep.system and "9.5 deg" in ep.system
+            assert "The wrist can move" in ep.system
+            assert "The wrist can move" in ep.by_name["set_hand_shape"]["description"]
+            desc = json.dumps(ep.by_name["close_hand"])
+            for value in ("32.5%", "9.5 deg", "61.5%", "3 consecutive steps", "7.5 deg", "0.04", "0..12.5"):
+                assert value in desc
+
+
 def test_hardware_checker():
     from types import SimpleNamespace
     from we_harness.actions import Executor

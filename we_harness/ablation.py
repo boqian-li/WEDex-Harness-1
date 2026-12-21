@@ -116,8 +116,7 @@ EDITS: dict[str, dict[str, dict[str, list[tuple]]]] = {
         "move_palm": {
             "": [("cut", '"posture" (the usual choice) = ', '"tip_midpoint", "thumb_tip"'),
                  ("cut", ' (the reference sheet image shows them)'),
-                 ("cut", '; with "posture", `reference_at` takes', '. The finger points move'),
-                 ("cut", ' `shape_on_the_way` changes the posture while the arm moves.')],
+                 ("cut", '; with "posture", `reference_at` takes', '. The finger points move')],
             "properties/reference": [("cut", "posture = the current posture's own point", "tip_midpoint = ")],
             "properties/orient/properties/axis": [("cut", "posture_axis = ", "palm_normal = "),
                                                   ("cut", "; contact_finger_direction = ", "$")],
@@ -125,10 +124,6 @@ EDITS: dict[str, dict[str, dict[str, list[tuple]]]] = {
         },
         "measure_object": {
             "": [("cut", " and the angles between the object's axes and the posture axis")],
-        },
-        "move_both": {
-            "": [("cut", " and shape_on_the_way")],
-            "properties/left": [("swap", "(reference ... shape_on_the_way)", "(reference ... approach)")],
         },
         "set_hand_joints": {
             "": [("swap", "the same check as a posture change runs first", "a check runs first")],
@@ -193,7 +188,7 @@ PROMPT_EDITS: dict[str, list[tuple]] = {
         ("cut", " (`press`: the `point` posture's pressing point on the index fingertip, between its pad and its very end)"),
         ("cut", "  - with `posture`, `reference_at`", "  The finger points move with the fingers"),
         ("swap", "(choose another point of the hand with `reference`)", "(choose the point of the hand with `reference`)"),
-        ("cut", "- `set_hand_shape` changes the posture in place:", "- The postures and the motion tools"),
+        ("cut", "- `set_hand_shape` changes the posture", "- The postures and the motion tools"),
         ("cut", "postures and the "),
         ("cut", "the postures cover common grasps, not every task, and "),
         ("cut", ", and the posture's own axes as the state names them", "\n- The first three"),
@@ -291,7 +286,7 @@ def _node(tool: dict, path: str) -> dict:
     return node
 
 
-def _strip(schema: Any, fields: set[str], ablation: str) -> Any:
+def _strip(schema: Any, fields: set[str], ablation: str | None) -> Any:
     """Remove `fields` from every object schema (properties and required), and the posture enum values."""
     if isinstance(schema, list):
         return [_strip(x, fields, ablation) for x in schema]
@@ -311,6 +306,29 @@ def _strip(schema: Any, fields: set[str], ablation: str) -> Any:
     return out
 
 
+def omit_inline_shape_prompt(text: str) -> str:
+    start = "; or let `move_palm` change it on the way"
+    return _cut(text, start, ". `dry_run` shows the plan") if start in text else text
+
+
+def omit_inline_shape(tools: list[dict]) -> None:
+    """Remove in-motion posture changes from an episode's private schemas and descriptions."""
+    for tool in tools:
+        if tool["name"] not in ("move_palm", "move_both"):
+            continue
+        schema = tool["input_schema"] = _strip(tool["input_schema"], {"shape_on_the_way"}, None)
+        props = schema["properties"]
+        if tool["name"] == "move_palm":
+            tool["description"] = tool["description"].replace(
+                " `shape_on_the_way` changes the posture while the arm moves.", "")
+            if "reference_at" in props:
+                node = props["reference_at"]
+                node["description"] = node["description"].replace(" With shape_on_the_way: a value of the new posture.", "")
+        else:
+            tool["description"] = tool["description"].replace(" and shape_on_the_way", "")
+            props["left"]["description"] = props["left"]["description"].replace("shape_on_the_way", "approach")
+
+
 def tools_for(tools: list[dict[str, Any]], ablation: str | None) -> list[dict[str, Any]]:
     """The tool list a model is given under an ablation (copies; the main tools are never changed)."""
     if not ablation:
@@ -327,6 +345,8 @@ def tools_for(tools: list[dict[str, Any]], ablation: str | None) -> list[dict[st
             node = _node(t, path)
             node["description"] = _apply(node["description"], edits)
         out.append(t)
+    if ablation == "no_postures":
+        omit_inline_shape(out)
     return out
 
 

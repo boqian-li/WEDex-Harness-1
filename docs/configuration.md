@@ -39,12 +39,14 @@ From Python, pass the same path to `build_episode` as `config=`. The run's prove
 
 ### Motion and contact
 
-Names ending in `_m` are in meters, `_mm` in millimeters and `_deg` in degrees. Ratios and shares are fractions.
+Names ending in `_m` are in meters, `_mm` in millimeters and `_deg` in degrees. Ratios and shares are fractions. The built-in prompt and tool descriptions use the same action settings as the executor. Check `system_prompt.txt` and `tools.json` in a run directory to see what the model received.
 
 - **Arm paths.** `trajectory` chooses between continuous joint paths and individual steps. `step_m`, `step_deg` and `max_steps` control subdivision, and `stage_lifts_m` lists fallback lift heights. `max_off_line_m` and `max_waypoint_deg` limit the deviation from the line and the change between waypoints.
 - **Approach.** `until_blocked_ratio` compares the observed travel with the requested increment. For a joint probe, `press_mm` in the [`move_palm` call](backend.md#approach-until-blocked) requests a hold target past the contact; by default the arm keeps its last command. `stall_mm`, `limit_classify_deg` and `arrive_tolerance_mm` help tell lag, a joint limit and arrival apart.
-- **Hand changes.** `shape_on_the_way`, `keep_reference`, `shape_step_deg` and `direct_step_deg` control coordination and step sizes. Leave both shape floors at null to use the station limits. `refuse_finger_contact` sets how the harness handles predicted finger contact; the controller enforces its own limits regardless.
+- **Hand changes.** Disable `shape_on_the_way` to request posture changes separately from arm motion. With `keep_reference` enabled, the wrist may move during a posture change to keep the reference point in place. `shape_step_deg` and `direct_step_deg` set the step sizes. Leave both shape floors at null to use the station limits. If the planner finds no route without finger contact, the precheck warns by default and rejects the change when `refuse_finger_contact` is enabled. The controller enforces its own limits throughout.
 - **Grasps.** `close_steps`, `close_step_mm`, `max_close_steps`, `power_preshape_mm`, `aperture_unit` and `max_squeeze_mm` control opening, closing and squeezing. The contact, stall, plateau, direct-stop and hook settings interpret the feedback and set the hold command. Each field is documented next to its definition in [ActionConfig](../we_harness/actions.py).
+
+For example, `contact_confirm_steps` sets the number of consecutive steps used to confirm a finger stop. Arm probes use a separate two-step check with `until_blocked_ratio`. The grip thresholds are `stall_ratio`, `contact_lag_deg` and `contact_follow_share`. For hooks, `thumb_stage_step` sets the nominal thumb increment and `hook_hold_lead_deg` limits how far the command leads the measured joints before extra squeeze.
 
 ### Joint planning
 

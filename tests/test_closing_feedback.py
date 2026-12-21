@@ -14,7 +14,7 @@ def test_lateral_contact(monkeypatch, fingers, follow):
     """Inject resistance after two steps. Keep the commanded joints separate."""
     robot = ReferenceRobot()
     try:
-        config = ActionConfig(trajectory="continuous", close_step_mm=4.)
+        config = ActionConfig(trajectory="continuous", close_step_mm=4., contact_confirm_steps=3 if not fingers else 2)
         controller = Executor(robot, condition="multifinger", config=config)
         controller.decision = 1
         assert controller.set_hand_shape("right", "lateral", 50)["ok"]
@@ -41,6 +41,7 @@ def test_lateral_contact(monkeypatch, fingers, follow):
         report = controller.close_hand("right", "lateral", -10, squeeze_mm=3.)
         assert report["ok"]
         if not fingers:
+            assert "3 consecutive steps" in report["note"]
             assert not report["all_closing_fingers_stopped"]
             assert report["hold_command"] == pytest.approx(-10.)
             return

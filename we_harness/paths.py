@@ -1411,9 +1411,7 @@ class PathTools:
             return pk + rk.apply(off_tcp)
         planned = [g0] + [ref_at(qk) for qk in qs]
         base = {"until_blocked": {"step_mm": round(step_m * 1000, 1), "steps_planned": len(qs),
-                                  "rule": (f"a step whose reference point moves less than "
-                                           f"{self.cfg.until_blocked_ratio:.0%} of its commanded travel along the way is "
-                                           f"where something held the hand")},
+                                  "rule": self.cfg.probe_rule},
                 **({"clearance": clear} if clear else {}), **({"cut_short": cut_note} if cut_note else {})}
         if why or not qs:
             rep = {"ok": False, "stop": "refused", "steps": "0", "detail": f"{why or 'no waypoint passes the checks'}; nothing moved",

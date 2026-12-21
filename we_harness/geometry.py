@@ -328,13 +328,6 @@ def pixel_ray(cam: Camera, pixel) -> tuple[np.ndarray, np.ndarray]:
     return o, d / np.linalg.norm(d)
 
 
-#: The head camera's depth measures an object from the surfaces facing it: its centre lies about this much toward the
-#: camera from the real one, and visible extents read about this much wider (mask and depth edges). One place for the
-#: numbers the system prompt, the measure_object description and its corrected values give.
-HEAD_CENTRE_BIAS_M = 0.005
-HEAD_EXTENT_BIAS_M = 0.007
-
-
 def pixel_on_plane(cam: Camera, pixel, point, normal) -> dict:
     """Intersect a calibrated camera ray with a known plane. Returns {"ok", "xyz", "range_m"
     (camera to the point), "ray_to_plane_deg" (0 = grazing, 90 = straight at it), "mm_per_px" (how far the point moves

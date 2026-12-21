@@ -16,7 +16,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from we_harness import geometry as _g  # noqa: E402
+from we_harness import geometry as _g
+from we_harness.context import MEMO_MAX_CHARS
 
 HANDS = ["left", "right"]
 CAMERAS = ["ego_camera", "wrist_left", "wrist_right"]
@@ -330,7 +331,7 @@ _STOP_ON_CONTACT = {"type": "boolean", "description": (
 
 _ALLOW_SWING = {"type": ["boolean", "null"], "description": (
     "true: accept a way on which the arm changes its posture (joints turning a long way) so that the hand leaves the "
-    "straight way by more than 3 cm; null/false: such a way is refused with what would happen")}
+    "straight way by more than {max_off_line_cm:g} cm; null/false: such a way is refused with what would happen")}
 
 MOVE_PALM = {
     "name": "move_palm",
@@ -367,11 +368,9 @@ MOVE_PALM = {
         "`stopped_at_joint_limit`: a joint at its limit; `ended_short`: without stop_on_contact, or the reference point ending outside the arrival tolerance; "
         "`arrived` is judged on the reference point, `error_mm` says how far it ended from its target). The arm is compliant: "
         "a hand meeting the table or a light object often slides on rather than stalling the arm, so that stop may not "
-        "fire; `until_blocked_mm` instead moves along the way in steps of that size, measuring each, and stops at the "
-        "first steps the hand does not follow (two in a row moving less than half of each: something holds the hand), "
-        "reporting where that happened (`blocked`). After the contact the arm keeps its last command (about two steps "
-        "past the contact: the step that met it and the one that confirmed it) and nothing moves back; "
-        "with `press_mm` it is held that far past the contact point straight along the way (never behind that command) "
+        "fire. `until_blocked_mm` moves in increments and measures each one. {probe_rule} A slow final step is "
+        "reported as blocked without confirmation. After contact the arm keeps its last command. "
+        "With `press_mm` it is held that far past the contact point straight along the way (never behind that command) "
         "(`after_contact` in words, `hold` in numbers). After a stop (`stopped_on_contact`, `stopped_at_joint_limit`, "
         "`ended_short`) the arm keeps its last command, so it keeps pressing on what stopped it; `after_stop` says how "
         "far and in which direction the command still is past the arm. To ease off, move the hand back a few mm "
@@ -392,7 +391,7 @@ MOVE_PALM = {
         "way fails and whether the end pose itself is reachable, and when only the way fails the harness tries a staged "
         "way by itself (up, turn, over, down; the report's `path` says so; checked like any path). The arm's joints are "
         "kept continuous along the way; a way on which the arm would change its posture so much that the hand leaves "
-        "the straight way by more than 3 cm is refused unless `allow_arm_swing` is true. Returns where the "
+        "the straight way by more than {max_off_line_cm:g} cm is refused unless `allow_arm_swing` is true. Returns where the "
         "reference point ended and why it stopped."
     ),
     "input_schema": _obj({
@@ -432,10 +431,8 @@ MOVE_PALM = {
         "assume": _ASSUME,
         "stop_on_contact": _STOP_ON_CONTACT,
         "until_blocked_mm": {"type": ["number", "null"], "description": (
-            "null: one smooth motion; a step size in mm (0.5..10, e.g. 2): move along the same way in steps of that size "
-            "and stop at the first step the hand does not follow (something holds it), e.g. to bring something down "
-            "until it rests on the table or fingertips until they meet it; the robot checks still apply (a way the "
-            "checks end early is flown only that far, said in `cut_short`)")},
+            "null for a normal move. Set a step size in mm (0.5..10) to probe until blocked. "
+            "The report identifies the first slow step and flags a shortened path in `cut_short`")},
         "press_mm": {"type": ["number", "null"], "description": (
             "with until_blocked_mm, after the contact: the arm is held this far past the contact point straight along "
             "the way (mm, 0..10), nothing sideways, never behind the arm's last command; null or 0 = the arm keeps its last "
@@ -523,11 +520,9 @@ SET_HAND_SHAPE = {
         "postures (power, sphere, rim) the OBJECT'S DIAMETER in millimetres: the fingers open wider than it (by "
         "the posture's preshape) and the reference point becomes that of an object of that diameter, then "
         "`close_hand` with that diameter as target closes onto it. The postures, their ranges and what each "
-        "parameter means are listed in the system prompt. The wrist holds still; the fingers move along a route on which they do not touch each "
-        "other. Each posture has its own reference point, so the hand's reference point moves to the new "
-        "posture's (the state and the report give where it is now). Before anything moves, the whole change is "
-        "checked kinematically (fingertips above the table, fingers not touching each other); a failing check "
-        "refuses it and says why. `dry_run` true only returns that plan (finger route, lowest fingertip, "
+        "parameter means are listed in the system prompt. {shape_motion} The fingers follow a planned route. "
+        "The state and the report give the new reference point. The harness checks fingertip and wrist camera "
+        "heights before moving. {finger_route_rule} `dry_run` true only returns that plan (finger route, lowest fingertip, "
         "clearances) without moving. It moves the fingers straight to the value, with no contact detection: a value "
         "smaller than what lies between the fingers keeps pressing on it (and on whatever else is in the way) with the "
         "fingers held back from their command; `close_hand` is the tool that closes in steps and stops where the "
@@ -550,19 +545,19 @@ CLOSE_HAND = {
         "(`all_closing_fingers_stopped`, `stopped_at`) or the target is reached. Once all have stopped the command "
         "stops advancing (it does not run on to the target): the hand keeps the command of the step at which they "
         "stopped, or `squeeze_mm` further closed than that command; `summary` says where it stopped (command and "
-        "measured), what the squeeze did and what the hand holds. close_hand only closes: a target more open than the "
-        "command the hand holds in this posture is refused (nothing moves; set_hand_shape opens). Where it starts "
+        "measured), what the squeeze did and what the hand holds. By default, close_hand refuses a target more open than the "
+        "held command. Use set_hand_shape to open the hand. Where it starts "
         "(`start_from`): tighter (the default) = the tighter of the posture's held command and the measured "
         "opening, command = the held command, measured = the measured opening (the report's `before_closing` gives "
         "all three and which was used; `released_first` when measured opened the command first). After the fingers "
         "were set directly (set_hand_joints / move_fingertip) the "
         "held command is the posture's command before that (or the posture value nearest the command), never the "
         "posture's widest, and each joint set apart from the posture keeps that change through the closing "
-        "(`kept_finger_changes`). A finger has stopped (`finger_stops` names the rule) when on two steps in a row "
-        "either its main flexion joints lag the command by at least 6 deg with the lag growing while the finger "
-        "follows less than 70% of the commanded motion (lag rule: an object resisting gradually, the finger creeping "
-        "on), or it, or its contact point toward the opposing ones, moves less than 40% of its commanded travel "
-        "(travel rule); with more than two closing fingers, a finger that did not move in the last two steps counts "
+        "(`kept_finger_changes`). The harness normally confirms a finger stop after {contact_window} "
+        "of either growing lag or reduced travel. The lag rule requires at least {contact_lag_deg:g} deg of lag in "
+        "the main flexion joints while the finger follows less than {contact_follow_percent:g}% of the command. "
+        "The travel rule checks whether the finger or its contact point moves less than {stall_percent:g}% of the "
+        "commanded distance. With more than two closing fingers, a finger idle for the last two steps counts "
         "with the stopped ones. When the measured opening (a wrap: its measured diameter) stops changing over "
         "two steps while it stands more than a step wider than commanded, all closing fingers count as stopped. Before "
         "anything moves, the closing path is checked against the table with the hand where it is "
@@ -576,9 +571,9 @@ CLOSE_HAND = {
         f"{_TS_END}); `target` applies to the hooking fingers (a target past {_TS} closes them to {_TS}), and the thumb "
         "stays where it is "
         "unless `thumb` is true: then, once the fingers have stopped against something or reached their target, the "
-        "thumb alone follows its stage in steps of 0.05, judged like a closing finger, and holds where it stopped "
+        "thumb alone follows its stage in steps of about {thumb_stage_step:g}, judged like a closing finger, and holds where it stopped "
         "(`thumb_stage`; `squeeze_mm` then also takes the thumb tip that many mm further along its stage). A hook's "
-        "hold, once its closing ends (and again after the thumb stage), is commanded at most 8 deg past where each "
+        "hold, once its closing ends (and again after the thumb stage), is commanded at most {hook_hold_lead_deg:g} deg past where each "
         "closing joint measures (plus any squeeze asked) and never behind it: the fingers keep pressing the same way, "
         "only less, nothing opens (`hold_eased`, `thumb_hold_eased`). "
         "Unlike set_hand_shape, which commands a value directly without watching for contact, close_hand stops where "
@@ -594,25 +589,19 @@ CLOSE_HAND = {
         "hand": {"type": "string", "enum": HANDS + ["both"], "description": "which hand, or both (they close together, "
                  "each stopping on its own)"},
         "posture": {"type": "string"},
-        "target": {"type": "number", "description": "the posture's parameter to close toward: opening mm, diameter mm "
-                   "or closure. How far below the object's own size it lies sets how hard the hand presses once the "
-                   "fingers meet it when they are not judged stopped (the command then closes on to the target; once "
-                   "all are judged stopped it holds the stop step plus squeeze_mm instead): e.g. a thin ring held with "
-                   "the target ~10 mm under its size stayed, one closed to 0 slipped out; a strawberry needed 0 plus a "
-                   "2 mm squeeze. Not more open than the command the hand holds now (refused)"},
+        "target": {"type": "number", "description": "the closing target in the posture's units "
+                   "(opening or diameter in mm, or closure). The fingers close toward this target until all count as "
+                   "stopped. The hand then holds the stop command plus any requested squeeze."},
         "squeeze_mm": {"type": "number", "description": "after all closing fingers stopped, hold the command this many "
-                       "mm further closed than the command of the step at which they stopped, 0..15 (0 = that command). "
+                       "mm further closed than the command of the step at which they stopped, 0..{max_squeeze_mm:g} (0 = that command). "
                        "Opening and diameter postures: mm of the posture's parameter. Hooks (closure has no mm): the "
                        "closure at which the closing fingertips are commanded this many mm further along their closing "
                        "path (the finger whose tip travels most; the report gives the closure)"},
         "start_from": {"type": "string", "enum": ["tighter", "command", "measured"], "description": (
-            "where the closing starts: tighter (the usual: the more closed of the command and the measured opening; "
-            "for diameter and closure postures the command), command (the posture's last command) or measured (the "
-            "measured opening). measured with fingers held "
-            "open by an object first RELEASES the command to the measured opening (the grip loosens before it closes "
-            "again; a held pen fell; the report says `released_first`): to tighten a hand that "
-            "already holds something keep tighter. measured is also the only start that accepts a target more open "
-            "than the command (it closes no further than the measured opening)")},
+            "tighter (default) starts at the narrower of the commanded and measured openings. For diameter and "
+            "closure postures it uses the command. Choose command to start at the held command or measured to "
+            "start at the measured opening. Starting from measured can loosen the grip and let an object slip "
+            "(`released_first`). This is the only mode that accepts a target wider than the held command.")},
         # A plain boolean keeps the strict schema within the grammar size limit.
         "thumb": {"type": "boolean", "description": (
             "hooks only (hook, hook_index, hook_index_middle): true = after the hooking fingers stop against something "
@@ -762,7 +751,7 @@ POSTURE_SHEET = {
 NOTE = {
     "name": "note",
     "description": (
-        "Replace your memo (at most 2000 characters). The latest memo is shown to you in full at every decision; "
+        "Replace your memo (at most {memo_max_chars} characters). The latest memo is shown to you in full at every decision; "
         "use it for progress, what each hand holds, and what is still uncertain. Nothing moves."
     ),
     "input_schema": _obj({"text": {"type": "string"}}),
@@ -797,10 +786,28 @@ CONDITIONS = {
 MAX_CALLS_PER_DECISION = 6
 
 
-def toolset(condition: str) -> list[dict[str, Any]]:
+def toolset(condition: str, *, actions=None, memo_max_chars: int = MEMO_MAX_CHARS) -> list[dict[str, Any]]:
+    """Render descriptions on a fresh schema tree so one run cannot change another."""
+    from .actions import ActionConfig
+
     if condition not in CONDITIONS:
         raise ValueError(f"unknown hand condition `{condition}` (have {', '.join(CONDITIONS)})")
-    return CONDITIONS[condition]
+    actions = actions or ActionConfig()
+    fields = actions.prompt_fields()
+    fields["memo_max_chars"] = memo_max_chars
+
+    def render(node):
+        if isinstance(node, dict):
+            return {k: v.format_map(fields) if k == "description" else render(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [render(v) for v in node]
+        return node
+
+    tools = render(CONDITIONS[condition])
+    if not actions.shape_on_the_way or condition != "multifinger":
+        from .ablation import omit_inline_shape
+        omit_inline_shape(tools)
+    return tools
 
 
 def wire_schema(schema: dict[str, Any], min_values: int = 15) -> dict[str, Any]:

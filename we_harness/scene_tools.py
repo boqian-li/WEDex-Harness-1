@@ -400,9 +400,6 @@ class SceneTools:
                 small = None if q.get("flat") else _small_object_note(geo)
                 if small:
                     out["small_object"] = small
-                # no "corrected" values beside the raw ones and no bias numbers in the words; the
-                # head camera's bias is re-measured on the rig and corrected in the measurement itself
-                # (_head_camera_corrected stays for that, not reported)
                 thin = None if q.get("flat") else _thin_or_slanted_note(geo, q)
                 if thin:
                     out["thin_or_slanted"] = thin
@@ -1223,43 +1220,6 @@ def _small_object_note(geo: dict) -> str | None:
             f"some of which may lie on the table around it, so its centre here can be off by 1-1.5 cm; two wrist-camera "
             f"views (measure_object in a wrist camera, under the same name, from hand positions at least 3 cm apart) "
             f"measure it from close up")
-
-
-def _head_camera_corrected(geo: dict, cam) -> dict | None:
-    """The measured centre and visible extents with the head camera's average biases removed, as the system prompt and
-    the tool description state them: the depth sees only the facing surfaces, so the centre lies
-    about g.HEAD_CENTRE_BIAS_M toward the camera, and the mask's and the depth's edges make visible extents about
-    g.HEAD_EXTENT_BIAS_M wider. Facts beside the raw values, which stay as measured."""
-    try:
-        o = np.asarray(cam.T_world_optical, float)[:3, 3]
-        f3 = geo["free_3d"]
-        up = geo["upright_frame"]
-        c = np.asarray(f3["centre"], float)
-        d = c - o
-        d = d / max(float(np.linalg.norm(d)), 1e-9)
-        fc = np.asarray(up["footprint_centre"], float)
-        dh = fc[:2] - o[:2]
-        dh = dh / max(float(np.linalg.norm(dh)), 1e-9)
-        fc2 = fc.copy()
-        fc2[:2] = fc[:2] + g.HEAD_CENTRE_BIAS_M * dh
-        ext = lambda e: round(max(0.0, float(e) - g.HEAD_EXTENT_BIAS_M), 3)  # noqa: E731
-        # only extents the head camera sees across, edge to edge in its image, read wider: the
-        # upright footprint's two, and of the free-3D axes those within 30 deg of horizontal (an upright object's
-        # longest axis is its height, which the mask's side edges do not widen)
-        flat = {n: abs(float(np.asarray(f3[f"{n}_axis"], float)[2])) < 0.5 for n in ("longest", "middle", "thinnest")}
-    except Exception:  # noqa: BLE001 - facts only
-        return None
-    cm, mm = g.HEAD_CENTRE_BIAS_M * 1000, g.HEAD_EXTENT_BIAS_M * 1000
-    free = {f"{n}_extent_m": ext(f3[f"{n}_extent_m"]) for n in ("longest", "middle") if flat[n]}
-    corrected = ["footprint long and short"] + [n for n in ("longest", "middle") if flat[n]]
-    return {"centre": _r(c + g.HEAD_CENTRE_BIAS_M * d), "footprint_centre": _r(fc2),
-            "long_extent_m": ext(up["long_extent_m"]), "short_extent_m": ext(up["short_extent_m"]), **free,
-            "extents_corrected": corrected,
-            "note": (f"`measured` holds the raw values as the depth gives them; these are the same with the head camera's "
-                     f"average biases removed: the centres moved {cm:g} mm away from the camera along its view (the far "
-                     f"side is not seen), and the extents it sees across ({', '.join(corrected)}) {mm:g} mm narrower "
-                     f"(the mask's and the depth's edges); the other extents and the heights as measured. The real "
-                     f"offsets vary with the object's shape and surface")}
 
 
 def _thin_or_slanted_note(geo: dict, q: dict, thin_m: float = 0.02) -> str | None:
