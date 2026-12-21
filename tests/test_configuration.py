@@ -32,6 +32,20 @@ def test_presets_are_complete():
             validate_planning(dict(plan, max_path_seg_deg=0))
 
 
+def test_keyboard_modes(tmp_path):
+    from we_harness.runner import simulate
+    from we_harness.settings import check_play_mode
+
+    for config in CONFIG.glob("harness.v2-no-*.json"):
+        check_play_mode(config, has_model=True, tool_tour=False)
+        with pytest.raises(ValueError, match="free play"):
+            simulate(tmp_path / "script", config=config)
+        with pytest.raises(ValueError, match="free play"):
+            simulate(tmp_path / "tour", provider=object(), tool_tour=True, config=config)
+    with pytest.raises(ValueError, match="requires --model"):
+        simulate(tmp_path / "offline", tool_tour=True)
+
+
 def test_local_override(tmp_path):
     f = tmp_path / "custom.json"
     f.write_text('{"context":{"memo_max_chars":300}}')
@@ -76,3 +90,25 @@ def test_calibrated_hand_preserves_pad_centres(tmp_path, monkeypatch):
     for side in ("left", "right"):
         for finger in kinematics.FINGERS:
             assert _reference_tip(side, finger)
+
+
+@assembled
+def test_keyboard_cli_defaults_match_python(monkeypatch, tmp_path):
+    import inspect
+    import sys
+    from unittest.mock import Mock
+    from we_harness import __main__ as cli, providers, runner
+
+    task = inspect.signature(runner.simulate).parameters["task"].default
+    assert task == "keyboard"
+    run = Mock(return_value={"ok": True})
+    make = Mock()
+    monkeypatch.setattr(runner, "simulate", run)
+    monkeypatch.setattr(providers, "make", make)
+    for options in ([], ["--model", "astra-6-3-high"], ["--model", "astra-6-3-high", "--tool-tour"]):
+        monkeypatch.setattr(sys, "argv", ["we_harness", "sim", "--out", str(tmp_path / "run"), *options])
+        assert cli.main() == 0
+        args = run.call_args.kwargs
+        assert args["task"] == task
+        assert args["provider"] is (make.return_value if options else None)
+        assert args["tool_tour"] == ("--tool-tour" in options)

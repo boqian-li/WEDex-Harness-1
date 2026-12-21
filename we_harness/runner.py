@@ -81,6 +81,8 @@ def build_episode(*, backend: Backend, provider: Provider, task: str, embodiment
              "the hand's palm-normal and finger-direction arrows used in the state.]"},
             {"type": "image", "camera": "posture_reference_sheet", "jpeg": (HARNESS_ROOT / h["reference_sheet"]).read_bytes()}]
     output.mkdir(parents=True, mode=0o700, exist_ok=False)
+    # A custom output path can be inside a checkout, outside the usual outputs/ tree.
+    (output / ".gitignore").write_text("*\n", encoding="utf-8")
     evidence = Evidence(output)
     if hasattr(backend, "ego_depth"):
         backend.depth_sink = output / "depth"
@@ -103,8 +105,8 @@ def simulate(output: Path, *, provider=None, seed=0, video=False, task="keyboard
     from .backends.reference import CONFIG, RESET_PATH, ReferenceRobot
     if task != "keyboard" or segmentation not in ("render", "sam2"):
         raise ValueError("Unknown task or segmentation mode")
-    if tool_tour and provider is None:
-        raise ValueError("The keyboard tool tour requires a model")
+    from .settings import check_play_mode
+    check_play_mode(config, has_model=provider is not None, tool_tour=tool_tour)
     backend = ReferenceRobot(seed=seed, segmentation=segmentation,
                              scene_config=scene_config or CONFIG, reset_config=reset_config or RESET_PATH)
     try:

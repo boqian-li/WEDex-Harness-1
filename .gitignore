@@ -11,6 +11,13 @@ dist/
 *.egg-info/
 .env
 .env.*
+.aws/
+.ssh/
+.claude/
+.codex/
+id_rsa
+id_ed25519
+*.env.*
 *.env
 *.key
 *.pem

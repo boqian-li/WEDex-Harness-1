@@ -44,10 +44,11 @@ def main():
     os.environ["WEDEX_URDF"] = str(robot)
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         os.environ.setdefault("MUJOCO_GL", "egl")
-    from .settings import read_harness
-    h = read_harness(args.harness)
-    if h.get("ablation") and (not args.model or args.tool_tour):
-        parser.error("Ablations require free play with --model. Scripts and the tour use the full toolset.")
+    from .settings import check_play_mode
+    try:
+        check_play_mode(args.harness, has_model=bool(args.model), tool_tour=args.tool_tour)
+    except ValueError as exc:
+        parser.error(str(exc))
     from . import providers
     from .runner import simulate
     client = None

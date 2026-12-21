@@ -152,6 +152,7 @@ def test_read_score_and_chord(tmp_path):
     output = tmp_path / "keyboard"
     result = simulate(output)
     assert result["task"] == "keyboard" and result["joints"] == 54 and result["tools"] == 15
+    assert (output / ".gitignore").read_text().strip() == "*"
     assert (output / "depth/0001.npy").is_file()
     assert json.loads((output / "metrics.json").read_text())["judgment"]["success"] is None
     with pytest.raises(FileExistsError):

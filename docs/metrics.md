@@ -2,6 +2,8 @@
 
 ## Read a simulation result
 
+Each new run directory includes a `.gitignore` that keeps images, prompts and model replies out of ordinary Git commits, even with a custom `--out` path.
+
 Open `simulation.json` first. It separates three questions.
 
 | Field | Meaning |

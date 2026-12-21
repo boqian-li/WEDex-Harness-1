@@ -7,6 +7,14 @@ from pathlib import Path
 from . import HARNESS_ROOT
 
 
+def check_play_mode(config, *, has_model, tool_tour):
+    """The keyboard script and guided tour depend on the full set of tools."""
+    if tool_tour and not has_model:
+        raise ValueError("--tool-tour requires --model")
+    if read_harness(config).get("ablation") and (not has_model or tool_tour):
+        raise ValueError("Ablations require free play with --model.")
+
+
 def read_harness(path):
     base = json.loads((HARNESS_ROOT / "configs/harness.v2.json").read_text())
     raw = json.loads(Path(path).read_text())
