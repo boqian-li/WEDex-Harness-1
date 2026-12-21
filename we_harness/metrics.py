@@ -253,11 +253,12 @@ def platform_of(provider: dict[str, Any]) -> str:
     """The billing platform of a run, from provenance.provider."""
     name = provider.get("provider")
     if name == "anthropic_messages":
-        return str(provider.get("platform") or ("bedrock" if "anthropic." in provider.get("model", "") else "anthropic"))
+        return str(provider.get("platform") or "anthropic")
     if name == "openai_responses":
         return "openai" if provider.get("path", "api") == "api" else "openai-custom"
-    if name in ("gemini_vertex", "gemini"):
-        return "gemini" if name == "gemini" or provider.get("platform") == "gemini_api" else "vertex"
+    if name == "gemini" or str(name).startswith("gemini_"):
+        platform = provider.get("platform")
+        return "gemini" if not platform or platform == "gemini_api" else str(platform)
     return str(name or "unknown")
 
 
@@ -385,6 +386,20 @@ def cost_of(calls: list[dict[str, Any]], prices: dict[str, Any] | None, provider
             if not punpriced and not pproblems:
                 out["usd_platform_rate"], out["platform_price_id"] = round(sum(bd.values()), 6), pe.get("id")
     entry, note = find_price(prices, platform, model, provider.get("region"), basis)
+    # Older records can use a deployment alias. Preserve exact matches in user price
+    # tables and use the vendor list only for a known model from the same API family.
+    if entry is None and basis == "vendor_list" and model:
+        family = str(provider.get("provider", ""))
+        vendor = None
+        if family == "anthropic_messages":
+            vendor = "anthropic"
+        elif family == "gemini" or family.startswith("gemini_"):
+            vendor = "gemini"
+        if vendor:
+            canonical = model.rsplit(".", 1)[-1] if vendor == "anthropic" else model
+            match, warning = find_price(prices, vendor, canonical, provider.get("region"), basis)
+            if match is not None:
+                entry, note = match, warning
     if entry is None:
         out["notes"].append(note)
         return out

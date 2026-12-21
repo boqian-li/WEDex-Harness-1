@@ -265,7 +265,7 @@ def test_provider_error_privacy(vendor, status):
     from types import SimpleNamespace
     from we_harness.providers.anthropic_messages import AnthropicMessages
     from we_harness.providers.openai_responses import OpenAIResponses
-    from we_harness.providers.gemini_vertex import GeminiVertex
+    from we_harness.providers.gemini import Gemini
     from we_harness.types import ContinuationError, FatalProviderError, RetryableError
 
     private = "private-placeholder"
@@ -283,10 +283,11 @@ def test_provider_error_privacy(vendor, status):
         exc.status_code = status
         raise exc
 
-    cls = {"openai": OpenAIResponses, "anthropic": AnthropicMessages, "gemini": GeminiVertex}[vendor]
+    cls = {"openai": OpenAIResponses, "anthropic": AnthropicMessages, "gemini": Gemini}[vendor]
     client = cls.__new__(cls)
     client._openai = client._anthropic = sdk
     client.evidence = None
+    client._model_id = None
     client.request = lambda *_: {}
     client.client = SimpleNamespace(messages=SimpleNamespace(create=request), responses=SimpleNamespace(create=request))
     client._requests = SimpleNamespace(post=request)

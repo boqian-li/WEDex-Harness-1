@@ -1,8 +1,5 @@
 """Google Gemini generateContent adapter.
 
-  * Vertex uses GOOGLE_APPLICATION_CREDENTIALS and GOOGLE_CLOUD_PROJECT.
-    GOOGLE_API_KEY selects the Gemini API directly and takes precedence
-    over the service account. The request body is the same `generateContent` body on both;
   * system prompt as `systemInstruction`; tools as `functionDeclarations` with the full JSON schema
     (`parametersJsonSchema`, the same `wire_schema` the other providers send); `toolConfig` mode VALIDATED: calls
     are held to their schema, but a call is not forced. Combining every schema in mode ANY can exceed the grammar limit. A reply without a tool call is the
@@ -25,14 +22,15 @@ import copy
 import json
 import os
 import time
-from typing import Any
+from typing import Any, Callable
+from urllib.parse import urlsplit
 
 from we_harness.providers.base import Provider, b64, provider_error, strip_images
 from we_harness.tools import wire_schema
 from we_harness.types import ContinuationError, FatalProviderError, ModelTurn, RetryableError, ToolCall
 
 # Map effort to the model's supported thinking levels. Reject unsupported settings when constructing the
-# adapter. See docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.
+# adapter.
 _LEVEL = {"low": "LOW", "medium": "MEDIUM", "high": "HIGH", "xhigh": "XHIGH", "minimal": "MINIMAL"}
 
 
@@ -47,48 +45,36 @@ def _without_thought_text(raw: dict[str, Any]) -> dict[str, Any]:
     return turn
 
 
-class GeminiVertex(Provider):
-    name = "gemini_vertex"
+class Gemini(Provider):
+    name = "gemini"
 
-    def __init__(self, model: str, effort: str | None = "high", *, location: str = "global",
-                 project_env: str = "GOOGLE_CLOUD_PROJECT", key_env: str = "GOOGLE_APPLICATION_CREDENTIALS",
-                 api_key_env: str = "GOOGLE_API_KEY", **kw):
+    def __init__(self, model: str, effort: str | None = "high", *, api_key_env: str = "GOOGLE_API_KEY",
+                 endpoint: str | None = None, bearer_token: Callable[[], str] | None = None, **kw):
         super().__init__(model, effort, **kw)
         if effort is not None and str(effort).lower() not in _LEVEL:
-            raise ValueError(f"gemini_vertex: effort {effort!r} has no thinkingLevel here (known: {', '.join(_LEVEL)})")
+            raise ValueError(f"gemini: effort {effort!r} has no thinkingLevel here (known: {', '.join(_LEVEL)})")
         import requests
 
         self._requests = requests
-        self.location = location
         self._calls = 0
-        self._api_key = os.environ.get(api_key_env) or None
-        if self._api_key:            # the Gemini API with a key
-            self.platform, self.project = "gemini_api", ""
+        self._bearer_token = bearer_token
+        if endpoint is None and bearer_token is None:
+            self._api_key = os.environ.get(api_key_env)
+            if not self._api_key:
+                raise FatalProviderError(f"{api_key_env} is not set")
             self.url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-            return
-        self.platform = "vertex"
-        from google.auth.transport.requests import Request
-        from google.oauth2 import service_account
-
-        key_file = os.environ.get(key_env)
-        if not key_file or not os.path.exists(os.path.expanduser(key_file)):
-            raise FatalProviderError(f"{key_env} is not set or the file is missing")
-        self.project = os.environ.get(project_env)
-        if not self.project:
-            raise FatalProviderError(f"{project_env} is not set")
-        try:
-            self._creds = service_account.Credentials.from_service_account_file(
-                os.path.expanduser(key_file), scopes=["https://www.googleapis.com/auth/cloud-platform"])
-        except (ValueError, OSError) as e:
-            raise FatalProviderError(f"Cannot load service account ({provider_error(e)})") from None
-        self._auth_request = Request()
-        host = "aiplatform.googleapis.com" if location == "global" else f"{location}-aiplatform.googleapis.com"
-        self.url = (f"https://{host}/v1/projects/{self.project}/locations/{location}/publishers/google/models/"
-                    f"{model}:generateContent")
+        else:
+            url = urlsplit(endpoint or "")
+            if (url.scheme != "https" or not url.hostname or url.username is not None
+                    or url.query or url.fragment or not callable(bearer_token)):
+                raise ValueError("Provide an HTTPS endpoint and a bearer token callback together")
+            self._api_key = None
+            self.path = "custom_endpoint"
+            self.url = endpoint
 
     def describe(self) -> dict[str, Any]:
-        where = {"platform": "vertex"} if self.platform == "vertex" else {"platform": "gemini_api"}
-        return {**super().describe(), **where,
+        platform = "gemini-custom" if self.path == "custom_endpoint" else "gemini_api"
+        return {**super().describe(), "platform": platform,
                 "thinking": f"thinkingLevel {_LEVEL.get(str(self.effort).lower(), 'HIGH')}, includeThoughts (summaries recorded, not replayed)",
                 "tool_choice": "VALIDATED (schema-held calls, not forced: ANY is over the size limit with the full tool set)",
                 "tool_schema": "parametersJsonSchema (the full JSON schema, wire_schema)"}
@@ -96,12 +82,10 @@ class GeminiVertex(Provider):
     def _headers(self) -> dict[str, str]:
         if self._api_key:
             return {"x-goog-api-key": self._api_key, "Content-Type": "application/json"}
-        return {"Authorization": f"Bearer {self._token()}", "Content-Type": "application/json"}
-
-    def _token(self) -> str:
-        if not self._creds.valid:
-            self._creds.refresh(self._auth_request)
-        return self._creds.token
+        token = self._bearer_token()
+        if not token:
+            raise ValueError("Missing access token")
+        return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
     def request(self, system, tools, messages) -> dict[str, Any]:
         contents: list[dict[str, Any]] = []
@@ -161,7 +145,8 @@ class GeminiVertex(Provider):
     def _post(self, body: dict[str, Any]) -> tuple[dict[str, Any], float]:
         t0 = time.monotonic()
         try:
-            r = self._requests.post(self.url, json=body, timeout=self.timeout_s, headers=self._headers())
+            r = self._requests.post(self.url, json=body, timeout=self.timeout_s, headers=self._headers(),
+                                    allow_redirects=False)
         except Exception as e:  # Token refresh and transport failures
             raise RetryableError(provider_error(e)) from None
         latency = time.monotonic() - t0

@@ -1,4 +1,4 @@
-"""Claude through the Messages API (first-party, or Claude in Amazon Bedrock).
+"""Claude through the Messages API.
 
 Protocol settings
   * thinking {type: adaptive}; depth by output_config.effort (Opus 5.5's
@@ -13,15 +13,11 @@ Protocol settings
     log, sent as separate text blocks), so a rotation reads the earlier log
     from the cache and writes only its new log block. Each rotation adds one block within the 20-block
     lookback. Automatic caching covers the growing message prefix.
-  * images as base64 JPEG blocks (Bedrock has no URL sources).
-
-Bedrock: base_url https://bedrock-mantle.<region>.api.aws/anthropic, the
-bearer token as api_key, model ids prefixed `anthropic.`.
+  * images as base64 JPEG blocks.
 """
 
 from __future__ import annotations
 
-import os
 import time
 from typing import Any
 
@@ -69,31 +65,24 @@ def strict_schema(schema):
 class AnthropicMessages(Provider):
     name = "anthropic_messages"
 
-    def __init__(self, model: str, effort: str | None = "high", *, platform: str = "anthropic",
-                 region: str | None = None, token_env: str = "AWS_BEARER_TOKEN_BEDROCK",
-                 base_url: str | None = None, **kw):
+    def __init__(self, model: str, effort: str | None = "high", *, client=None,
+                 model_id: str | None = None, **kw):
         super().__init__(model, effort, **kw)
         import anthropic
 
         self._anthropic = anthropic
-        self.platform, self.region = platform, region
-        if platform not in ("bedrock", "anthropic"):
-            raise ValueError(f"unknown platform {platform}")
-        token = os.environ.get(token_env) if platform == "bedrock" else None
-        if platform == "bedrock" and not token:
-            raise FatalProviderError(f"{token_env} is not set")
-        if platform == "bedrock" and not region:
-            raise ValueError("A region is required for Bedrock")
-        self.base_url = (base_url or f"https://bedrock-mantle.{region}.api.aws/anthropic") if region else None
-        if platform == "bedrock":
-            self.client = anthropic.Anthropic(base_url=self.base_url,
-                                              api_key=token, max_retries=0, timeout=self.timeout_s)
-        elif platform == "anthropic":
-            self.client = anthropic.Anthropic(max_retries=0, timeout=self.timeout_s)
-        self.path = "api"
+        if client is None:
+            if model_id is not None:
+                raise ValueError("A deployment model ID requires a custom client")
+            client = anthropic.Anthropic(max_retries=0, timeout=self.timeout_s)
+        else:
+            self.path = "custom_endpoint"
+        self.client = client
+        self._model_id = model_id
 
     def describe(self) -> dict[str, Any]:
-        return {**super().describe(), "platform": self.platform,
+        platform = "anthropic-custom" if self.path == "custom_endpoint" else "anthropic"
+        return {**super().describe(), "platform": platform,
                 "thinking": "adaptive, display summarized", "tool_choice": "auto (parallel tool use allowed)",
                 "tool_schema": "Motion tools use strict schemas except move_palm and move_both. "
                                "Non-moving tools use non-strict schemas. tools.validate enforces local constraints."}
@@ -178,6 +167,9 @@ class AnthropicMessages(Provider):
         self._record("request", {"body": strip_images(body)})
         t0 = time.monotonic()
         try:
+            # Keep local deployment IDs out of the benchmark record.
+            if self._model_id is not None:
+                body = {**body, "model": self._model_id}
             resp = self.client.messages.create(**body)
         except (a.APIConnectionError, a.APITimeoutError, a.RateLimitError, a.InternalServerError) as e:
             raise RetryableError(provider_error(e)) from None

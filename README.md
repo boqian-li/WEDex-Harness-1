@@ -130,8 +130,8 @@ The full harness is the default. To run an ablation, add its [preset](docs/confi
 | Provider | Models in the benchmark | Clients |
 |---|---|---|
 | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/openai-dark.svg"><img src="docs/media/logos/openai.svg" width="18" height="18" alt=""></picture>&nbsp; OpenAI | GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.2 Sol | OpenAI Responses |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/anthropic-dark.svg"><img src="docs/media/logos/anthropic.svg" width="18" height="18" alt=""></picture>&nbsp; Anthropic | Claude Fable 5.2, Claude Opus 5.5 | Anthropic Messages, Amazon Bedrock |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/gemini-dark.svg"><img src="docs/media/logos/gemini.svg" width="18" height="18" alt=""></picture>&nbsp; Google | Gemini 4 Neon, Gemini 4 Carbon | Gemini API, Vertex AI |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/anthropic-dark.svg"><img src="docs/media/logos/anthropic.svg" width="18" height="18" alt=""></picture>&nbsp; Anthropic | Claude Fable 5.2, Claude Opus 5.5 | Anthropic Messages |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/media/logos/gemini-dark.svg"><img src="docs/media/logos/gemini.svg" width="18" height="18" alt=""></picture>&nbsp; Google | Gemini 4 Neon, Gemini 4 Carbon | Gemini API |
 
 See [model settings](docs/models.md) for the presets, request limits, credentials and protocol checks.
 

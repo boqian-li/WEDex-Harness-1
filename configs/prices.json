@@ -8,14 +8,10 @@
       "id": "list/anthropic/claude-opus-5-5",
       "basis": "vendor_list",
       "platforms": [
-        "anthropic",
-        "bedrock"
+        "anthropic"
       ],
       "models": [
-        "claude-opus-5-5",
-        "anthropic.claude-opus-5-5",
-        "us.anthropic.claude-opus-5-5",
-        "global.anthropic.claude-opus-5-5"
+        "claude-opus-5-5"
       ],
       "service_tiers": [
         "standard"
@@ -38,14 +34,10 @@
       "id": "list/anthropic/claude-fable-5-2",
       "basis": "vendor_list",
       "platforms": [
-        "anthropic",
-        "bedrock"
+        "anthropic"
       ],
       "models": [
-        "claude-fable-5-2",
-        "anthropic.claude-fable-5-2",
-        "us.anthropic.claude-fable-5-2",
-        "global.anthropic.claude-fable-5-2"
+        "claude-fable-5-2"
       ],
       "service_tiers": [
         "standard"
@@ -179,7 +171,6 @@
       "id": "list/google/gemini-4-carbon",
       "basis": "vendor_list",
       "platforms": [
-        "vertex",
         "gemini"
       ],
       "models": [
@@ -199,15 +190,13 @@
       "verified": true,
       "date_checked": "2026-11-30",
       "sources": [
-        "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30 at its redirect aistudio.google.com/docs/pricing; Gemini 4 Carbon, Standard, paid tier: input $4.00, output including thinking $20.00, context caching $0.20 from 2026-12-01; $2.00 / $10.00 / $0.10 through 2026-11-30; implicit caching only, no long-context tier listed)",
-        "https://cloud.google.com/vertex-ai/generative-ai/pricing (the Vertex page renders by script only and could not be read on 2026-11-30)"
+        "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30 at its redirect aistudio.google.com/docs/pricing; Gemini 4 Carbon, Standard, paid tier: input $4.00, output including thinking $20.00, context caching $0.20 from 2026-12-01; $2.00 / $10.00 / $0.10 through 2026-11-30; implicit caching only, no long-context tier listed)"
       ]
     },
     {
       "id": "list/google/gemini-4-neon",
       "basis": "vendor_list",
       "platforms": [
-        "vertex",
         "gemini"
       ],
       "models": [
@@ -227,8 +216,7 @@
       "verified": true,
       "date_checked": "2026-11-30",
       "sources": [
-        "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30 at its redirect aistudio.google.com/docs/pricing; Gemini 4 Neon, Standard, paid tier: input $3.00, output including thinking $15.00, context caching $0.15; implicit caching only, no long-context tier and no introductory price listed)",
-        "https://cloud.google.com/vertex-ai/generative-ai/pricing (the Vertex page renders by script only and could not be read on 2026-11-30)"
+        "https://ai.google.dev/gemini-api/docs/pricing (read 2026-11-30 at its redirect aistudio.google.com/docs/pricing; Gemini 4 Neon, Standard, paid tier: input $3.00, output including thinking $15.00, context caching $0.15; implicit caching only, no long-context tier and no introductory price listed)"
       ]
     }
   ]

@@ -14,7 +14,6 @@ dependencies = [
   "mujoco==3.17.0",
   "cadquery-ocp-novtk==8.0.1.1.0",
   "requests>=2.31",
-  "google-auth[requests]>=2.30",
 ]
 
 [project.urls]

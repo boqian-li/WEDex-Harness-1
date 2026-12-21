@@ -15,7 +15,7 @@ places each part for the following per-side checks.
 
 Use the original URDF meshes because convex decomposition may enlarge the links. Sample each surface at
 roughly 3 mm spacing, including all vertices and additional area-weighted points. This preserves the lowest
-vertex.
+point on the mesh.
 
     body = shared()
     body.lowest(arm_rad={"left": q7, "right": q7}, hand_rad={"left": q20, "right": q20})

@@ -24,19 +24,13 @@ For a first run, follow the [OpenAI example](../README.md#2-run-with-your-own-mo
 
 | Client | Setup |
 |---|---|
-| OpenAI Responses | Set `OPENAI_API_KEY`. For a custom endpoint, set `base_url` in a local deployment file or set `OPENAI_BASE_URL`, and see [pricing](metrics.md#compare-runs). |
-| Anthropic Messages | Set `ANTHROPIC_API_KEY` for the default Anthropic client. |
-| Amazon Bedrock Messages | Set `AWS_BEARER_TOKEN_BEDROCK`. In the deployment file, set `platform` to `bedrock` and give the `region` and the matching `model_id`. Add `base_url` if your Messages endpoint differs from the SDK adapter's default. |
+| OpenAI Responses | Set `OPENAI_API_KEY`. |
+| Anthropic Messages | Set `ANTHROPIC_API_KEY`. |
 | Gemini API | Set `GOOGLE_API_KEY`. |
-| Vertex AI | Unset `GOOGLE_API_KEY`, and set `GOOGLE_APPLICATION_CREDENTIALS` and `GOOGLE_CLOUD_PROJECT`. You can also set `location` in the deployment file. |
 
-For Bedrock, create the `local/` directory and save your region and the model ID for that region in `local/fable.local.json`. Pass the file with `--deployment local/fable.local.json` to both the protocol check and the simulation, and keep the token in the environment.
+For a custom OpenAI endpoint, set `OPENAI_BASE_URL` or put `base_url` in a private JSON file and pass its path with `--deployment` to both commands. See [pricing](metrics.md#compare-runs). The preset controls reasoning effort, timeout and output limits.
 
-```json
-{"platform": "bedrock", "region": "<region>", "model_id": "<model ID>"}
-```
-
-The deployment file selects the endpoint; the preset sets the effort, timeout and output limit.
+For a custom Python integration, [AnthropicMessages](../we_harness/providers/anthropic_messages.py) accepts an SDK client and an optional model ID. [Gemini](../we_harness/providers/gemini.py) accepts a full HTTPS endpoint and a callable that supplies a fresh bearer token. Keep these settings in your local integration. Both clients use the preset model name for list-price estimates.
 
 Run directories contain camera frames, prompts, tool calls and model replies, so keep them private. For API failures the clients record only the HTTP status or exception class. The full error is used locally to classify continuation failures and is not written to the trace.
 
@@ -53,7 +47,7 @@ With `--model`, the check sends paid requests. Give the preset name without `.js
 ```sh
 uv run --locked python -m we_harness.preflight --model astra-6-3-high
 uv run --locked python -m we_harness.preflight --model gemini-4-neon-high
-uv run --locked python -m we_harness.preflight --model fable-5-2-high --deployment local/fable.local.json
+uv run --locked python -m we_harness.preflight --model fable-5-2-high
 ```
 
 The check runs four decisions on synthetic digit cards to test image reading, tool calls, conversation history and context rotation. To create a provider in Python, load the preset and deployment files as dictionaries and call `we_harness.providers.make(preset, deployment=options)`. Leave out `deployment` for the default client.

@@ -1,4 +1,4 @@
-"""The Gemini (Vertex AI) adapter's wire format, offline. No credentials: the object is built without
+"""The Gemini adapter's wire format, offline. No credentials: the object is built without
 __init__ and only `request` / `tamper_reasoning` are exercised."""
 
 from __future__ import annotations
@@ -6,11 +6,11 @@ from __future__ import annotations
 import json
 
 from we_harness.providers.base import Provider
-from we_harness.providers.gemini_vertex import GeminiVertex
+from we_harness.providers.gemini import Gemini
 
 
 def _bare():
-    p = GeminiVertex.__new__(GeminiVertex)
+    p = Gemini.__new__(Gemini)
     Provider.__init__(p, "gemini-4-carbon", "high")
     assert (p.max_output_tokens, p.timeout_s) == (65536, 540)
     return p
@@ -79,10 +79,9 @@ def test_thought_summaries_are_asked_for_and_left_out_of_the_replayed_turn():
 
 
 def test_a_gemini_api_key_goes_to_the_gemini_api_in_a_header_and_nowhere_else(monkeypatch):
-    """An API key takes priority over service account credentials and stays in the request header."""
+    """An API key stays in the request header."""
     monkeypatch.setenv("GOOGLE_API_KEY", "test-key-123")
-    monkeypatch.delenv("GOOGLE_APPLICATION_CREDENTIALS", raising=False)
-    p = GeminiVertex("gemini-4-neon", "high")
+    p = Gemini("gemini-4-neon", "high")
     assert p.url == "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-neon:generateContent"
     assert p._headers()["x-goog-api-key"] == "test-key-123" and "Authorization" not in p._headers()
     assert "test-key-123" not in json.dumps(p.describe()) and p.describe()["platform"] == "gemini_api"
@@ -92,7 +91,7 @@ def test_a_response_cut_at_the_per_request_cap_is_followed_through_its_continuat
     """Follow CONTINUATION tokens until the turn finishes. Combine all parts and usage into one recorded
     request and response."""
     p = _bare()
-    p._calls, p.url, p.project = 0, "https://x/models/gemini-4-carbon:generateContent", ""
+    p._calls, p.url = 0, "https://x/models/gemini-4-carbon:generateContent"
     sent, recs = [], []
     hop1 = {"candidates": [{"content": {"role": "model", "parts": [{"text": ""}]}, "finishReason": "CONTINUATION",
                             "continuationToken": "TOK1"}],
@@ -125,10 +124,10 @@ def test_a_response_cut_at_the_per_request_cap_is_followed_through_its_continuat
 def test_effort_maps_to_the_documented_level_and_unknown_is_refused():
     """Map xhigh to XHIGH on Neon and reject unknown effort levels."""
     import pytest
-    from we_harness.providers import gemini_vertex as g
+    from we_harness.providers import gemini as g
     assert g._LEVEL["xhigh"] == "XHIGH"
     p = _bare(); p.effort = "xhigh"
     body = p.request("sys", TOOLS, [{"role": "user", "parts": [{"type": "text", "text": "hi"}]}])
     assert body["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "XHIGH"
     with pytest.raises(ValueError):
-        g.GeminiVertex("gemini-4-neon", "max")
+        g.Gemini("gemini-4-neon", "max")

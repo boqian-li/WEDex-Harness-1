@@ -76,7 +76,9 @@ def run(provider=None):
     return report
 
 
-def main():
+def main(*, make_provider=None):
+    if make_provider is None:
+        make_provider = providers.make
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=sorted(p.stem for p in (HARNESS_ROOT / "configs/models").glob("*.json")),
                         help="Contact this API using its shipped preset. May incur charges.")
@@ -102,7 +104,7 @@ def main():
         cfg = json.loads((HARNESS_ROOT / "configs/models" / (args.model + ".json")).read_text())
         try:
             local = json.loads(Path(args.deployment).read_text()) if args.deployment else None
-            client = providers.make(cfg, deployment=local)
+            client = make_provider(cfg, deployment=local)
         except Exception as exc:
             print(json.dumps({"mode": "api", "ok": False, "failed": "setup", "error": type(exc).__name__}))
             return 1

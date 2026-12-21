@@ -5,10 +5,12 @@ import os
 from pathlib import Path
 import sys
 
-from . import HARNESS_ROOT
+from . import HARNESS_ROOT, providers
 
 
-def main():
+def main(*, make_provider=None):
+    if make_provider is None:
+        make_provider = providers.make
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["sim"])
     parser.add_argument("--out", type=Path, default=Path("outputs/sim"))
@@ -49,14 +51,13 @@ def main():
         check_play_mode(args.harness, has_model=bool(args.model), tool_tour=args.tool_tour)
     except ValueError as exc:
         parser.error(str(exc))
-    from . import providers
     from .runner import simulate
     client = None
     if args.model:
         try:
             cfg = json.loads((models / (args.model + ".json")).read_text())
             local = json.loads(args.deployment.read_text()) if args.deployment else None
-            client = providers.make(cfg, deployment=local)
+            client = make_provider(cfg, deployment=local)
         except Exception as exc:
             parser.error(f"Client setup failed ({type(exc).__name__}). Check credentials and local settings.")
     report = simulate(args.out, provider=client, seed=args.seed, video=args.video,

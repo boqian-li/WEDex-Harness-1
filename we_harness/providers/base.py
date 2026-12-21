@@ -33,7 +33,9 @@ def provider_error(exc: Exception) -> str:
 @lru_cache(maxsize=32)
 def request_limits(model: str, effort: str | None) -> tuple[int, float]:
     """Fill missing limits from the published presets, preferring the selected effort."""
-    name = model.rsplit("/", 1)[-1].split("anthropic.")[-1]
+    name = model.rsplit("/", 1)[-1]
+    if ".claude-" in name:
+        name = name.rsplit(".", 1)[-1]
     fallback = (32000, 300.0)
     if name == "scripted":
         return fallback
@@ -50,7 +52,7 @@ def request_limits(model: str, effort: str | None) -> tuple[int, float]:
 
 
 class Provider(ABC):
-    #: "api" for the default service, "custom_endpoint" for a user-supplied OpenAI URL, "none" for scripts.
+    #: "api" for the default service, "custom_endpoint" for a user-supplied client or endpoint, "none" for scripts.
     path: str = "api"
     name: str = "provider"
 

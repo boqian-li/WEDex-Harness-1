@@ -73,7 +73,7 @@ def test_preflight_safety_and_error_reporting():
 def test_api_adapters_build_synthetic_image_requests_without_credentials():
     from we_harness.providers.base import Provider
     from we_harness.providers.anthropic_messages import AnthropicMessages
-    from we_harness.providers.gemini_vertex import GeminiVertex
+    from we_harness.providers.gemini import Gemini
     from we_harness.providers.openai_responses import OpenAIResponses
     from we_harness.context import EpisodeContext
     from we_harness.types import Observation
@@ -81,7 +81,7 @@ def test_api_adapters_build_synthetic_image_requests_without_credentials():
     ctx = EpisodeContext("Read the digits.")
     imgs = [preflight._digit(str(i), i) for i in "456"]
     ctx.begin(Observation(1, imgs, "Read the cards.", {}))
-    for cls in (AnthropicMessages, GeminiVertex, OpenAIResponses):
+    for cls in (AnthropicMessages, Gemini, OpenAIResponses):
         obj = object.__new__(cls)
         Provider.__init__(obj, "test", "high")
         data = obj.request("Read cards", toolset("multifinger"), ctx.messages())
@@ -140,18 +140,12 @@ def test_portable_preset_contract(monkeypatch):
             assert request_limits(c["model"], None) == (limit, timeout)
     cfg = next(m for m in models if m["model"] == "claude-fable-5-2" and m["effort"] == "high")
     monkeypatch.setattr(anthropic_messages, "AnthropicMessages", lambda *args, **kw: (args, kw))
-    assert providers.make(cfg)[1]["platform"] == "anthropic"
-    with pytest.raises(ValueError):
-        providers.make(cfg, deployment={"max_output_tokens": 4})
-    with pytest.raises(ValueError):
-        providers.make(cfg, deployment={"platform": "bedrock"})
-    local = dict(platform="bedrock", region="example-region", model_id="example-profile")
-    args, kw = providers.make(cfg, deployment=local)
-    assert args == ("example-profile", "high") and kw["max_output_tokens"] == 32000
-    assert "region" not in cfg
-    partial = {"provider": cfg["provider"], "model": cfg["model"], "timeout_s": 42}
-    _, kw = providers.make(partial, deployment=local)
-    assert (kw["max_output_tokens"], kw["timeout_s"]) == (32000, 42)
+    args, kw = providers.make(cfg)
+    assert args == ("claude-fable-5-2", "high")
+    assert kw == {"timeout_s": 540, "max_output_tokens": 32000}
+    for invalid in ({"max_output_tokens": 4}, {"platform": "example"}, {"model_id": "other"}):
+        with pytest.raises(ValueError):
+            providers.make(cfg, deployment=invalid)
 
 
 def test_scrub():

@@ -23,15 +23,21 @@ from we_harness import HARNESS_ROOT, REPO_ROOT, __version__
 
 SECRET_KEYS = {
     "api_key", "x-api-key", "x-goog-api-key", "authorization", "proxy-authorization",
-    "aws_bearer_token_bedrock", "token", "access_token", "refresh_token", "id_token",
-    "aws_secret_access_key", "client_secret", "private_key", "cookie", "set-cookie",
+    "token", "access_token", "refresh_token", "id_token",
+    "client_secret", "private_key", "cookie", "set-cookie",
     "http_proxy", "https_proxy", "base_url", "endpoint", "project_id", "account_id",
 }
 
 
+def _secret_key(key: str) -> bool:
+    name = key.lower().replace("-", "_")
+    return (key.lower() in SECRET_KEYS or "bearer_token" in name
+            or name.endswith(("_api_key", "_secret_access_key", "_access_token", "_private_key")))
+
+
 def _scrub(obj: Any) -> Any:
     if isinstance(obj, dict):
-        return {k: ("<redacted>" if k.lower() in SECRET_KEYS else _scrub(v)) for k, v in obj.items()}
+        return {k: ("<redacted>" if _secret_key(k) else _scrub(v)) for k, v in obj.items()}
     if isinstance(obj, list):
         return [_scrub(v) for v in obj]
     return obj

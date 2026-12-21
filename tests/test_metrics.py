@@ -15,12 +15,12 @@ from we_harness.evidence import Evidence
 
 #: A price table for the tests only (round numbers; the shipped table is checked in test_shipped_price_table).
 PRICES = {"default_basis": "vendor_list", "entries": [
-    {"id": "t/claude", "basis": "vendor_list", "platforms": ["anthropic", "bedrock"],
-     "models": ["claude-opus-5-5", "anthropic.claude-opus-5-5"],
+    {"id": "t/claude", "basis": "vendor_list", "platforms": ["anthropic", "example"],
+     "models": ["claude-opus-5-5", "example.claude-opus-5-5"],
      "service_tiers": ["standard"], "input": 4.0, "output": 20.0, "cache_read": 0.4, "cache_write": {"5m": 5.0, "1h": 8.0},
      "cache_write_default_ttl": "5m", "verified": True, "date_checked": "2026-11-16", "sources": ["test"]},
-    {"id": "t/claude@bedrock", "basis": "platform", "platforms": ["bedrock"], "models": ["anthropic.claude-opus-5-5"],
-     "regions": ["us-east-1"], "service_tiers": ["standard"], "input": 4.4, "output": 22.0, "cache_read": 0.44,
+    {"id": "t/claude@example", "basis": "platform", "platforms": ["example"], "models": ["example.claude-opus-5-5"],
+     "regions": ["region-a"], "service_tiers": ["standard"], "input": 4.4, "output": 22.0, "cache_read": 0.44,
      "cache_write": {"5m": 5.5, "1h": 8.8}, "cache_write_default_ttl": "5m", "verified": True, "date_checked": "2026-11-16",
      "sources": ["test"]},
     {"id": "t/astra", "basis": "vendor_list", "platforms": ["openai"], "models": ["gpt-6.2-astra"], "service_tiers": ["default"],
@@ -28,16 +28,16 @@ PRICES = {"default_basis": "vendor_list", "entries": [
      "long_context": {"above_input_tokens": 272000, "input": 20.0, "output": 75.0, "cache_read": 2.0,
                       "cache_write": {"30m": 25.0, "12h": 50.0}},
      "verified": True, "date_checked": "2026-11-16", "sources": ["test"]},
-    {"id": "t/unverified", "basis": "vendor_list", "platforms": ["anthropic", "bedrock"], "models": ["anthropic.claude-fable-5-2"],
+    {"id": "t/unverified", "basis": "vendor_list", "platforms": ["anthropic", "example"], "models": ["example.claude-fable-5-2"],
      "input": 8.0, "output": 40.0, "cache_read": 0.2, "cache_write": {"5m": 10.0}, "cache_write_default_ttl": "5m",
      "verified": False, "note": "not read from an official page", "date_checked": "2026-11-16", "sources": []},
-    {"id": "t/platform-only", "basis": "platform", "platforms": ["bedrock"], "models": ["test-platform-only"],
+    {"id": "t/platform-only", "basis": "platform", "platforms": ["example"], "models": ["test-platform-only"],
      "input": 0.11, "output": 0.55, "cache_read": 0.011, "cache_write": {"5m": 0.14}, "cache_write_default_ttl": "5m",
      "verified": True, "date_checked": "2026-11-16", "sources": ["test"]},
 ]}
 
-CLAUDE = {"provider": "anthropic_messages", "path": "api", "platform": "bedrock", "region": "us-east-1",
-          "model": "anthropic.claude-opus-5-5", "effort": "high"}
+CLAUDE = {"provider": "anthropic_messages", "path": "api", "platform": "example", "region": "region-a",
+          "model": "example.claude-opus-5-5", "effort": "high"}
 ASTRA = {"provider": "openai_responses", "path": "api", "model": "gpt-6.2-astra", "effort": "high"}
 
 
@@ -374,21 +374,21 @@ def test_resumed_run_reports_its_own_part(tmp_path):
 def test_cost_is_the_vendor_list_price_with_the_platform_rate_beside_it(tmp_path):
     """cost = the vendor's list price whatever platform served the run; the platform's own rate is
     information only, and the basis is said in metrics.json."""
-    r = Run(tmp_path, CLAUDE)                                           # Bedrock us-east-1
+    r = Run(tmp_path, CLAUDE)                                           # Example region-a
     r.decision(1, claude_usage(100, 2000, 1000, 500), 5.0)
     c = M.compute(r.end("gave_up", "x", 1), PRICES)["cost"]
     assert c["price_basis"] == "vendor_list" and c["price_id"] == "t/claude" and c["status"] == "ok"
     assert "list price" in c["price_basis_note"]
     assert c["usd"] == pytest.approx((100 * 4 + 2000 * 0.4 + 1000 * 5 + 500 * 20) / 1e6)
-    assert c["platform_price_id"] == "t/claude@bedrock" and c["usd_platform_rate"] == pytest.approx(c["usd"] * 1.1, abs=1e-6)
-    # another region: the list price still applies; the platform row was checked for us-east-1 only, so no platform rate
-    r = Run(tmp_path, {**CLAUDE, "region": "eu-west-1"}, name="eu")
+    assert c["platform_price_id"] == "t/claude@example" and c["usd_platform_rate"] == pytest.approx(c["usd"] * 1.1, abs=1e-6)
+    # another region: the list price still applies; the platform row was checked for region-a only, so no platform rate
+    r = Run(tmp_path, {**CLAUDE, "region": "region-b"}, name="eu")
     r.decision(1, claude_usage(100, 2000, 1000, 500), 5.0)
     c2 = M.compute(r.end("gave_up", "x", 1), PRICES)["cost"]
     assert c2["usd"] == c["usd"] and c2["status"] == "ok" and c2["usd_platform_rate"] is None
     # a table that says `platform` prices the run at the platform's rate
     c3 = M.compute(r.dir.parent / "20261116T000000-synthetic", {**PRICES, "default_basis": "platform"})["cost"]
-    assert c3["price_basis"] == "platform" and c3["price_id"] == "t/claude@bedrock" and c3["usd"] == pytest.approx(c["usd"] * 1.1, abs=1e-6)
+    assert c3["price_basis"] == "platform" and c3["price_id"] == "t/claude@example" and c3["usd"] == pytest.approx(c["usd"] * 1.1, abs=1e-6)
 
 
 def test_cost_statuses(tmp_path):
@@ -397,7 +397,7 @@ def test_cost_statuses(tmp_path):
         r.decision(1, claude_usage(4, 0, 1000, 100) if r.claude else astra_usage(1000, 0, 0, 10), 5.0)
         return M.compute(r.end("gave_up", "x", 1), PRICES)["cost"]
 
-    c = run({**CLAUDE, "model": "anthropic.claude-fable-5-2"}, "a")
+    c = run({**CLAUDE, "model": "example.claude-fable-5-2"}, "a")
     assert c["status"] == "unverified_price" and c["usd"] is not None and c["price_verified"] is False
     assert any("unverified" in n for n in c["notes"])
     c = run({**CLAUDE, "model": "test-unpriced-model"}, "b")            # not in the table: no number, said so
@@ -494,7 +494,7 @@ def test_table_and_summary(tmp_path):
     assert float(rows[0]["cost_usd"]) == pytest.approx((4 * 4 + 1000 * 5 + 100 * 20) / 1e6) and rows[0]["cost_status"] == "ok"
     ms = [M.compute(d, PRICES) for d in M.run_dirs([runs])]
     s = {x["model"]: x for x in M.summarise(ms)}
-    c = s["anthropic.claude-opus-5-5"]
+    c = s["example.claude-opus-5-5"]
     assert (c["runs"], c["runs_counted"], c["runs_labelled"]) == (5, 4, 3)
     assert c["success_rate"] == round(1 / 3, 4) and c["per_step_success_mean"] == round((1 + 0.5 + 0.25) / 3, 4)
     assert c["runs_self_report"] == 4 and c["self_report_success_rate"] == 0.75 and c["self_report_failure_rate"] == 0.25
@@ -542,7 +542,7 @@ def _results_runs(runs):
     return [M.compute(d, PRICES) for d in M.run_dirs([runs])]
 
 
-CL, AS = "anthropic.claude-opus-5-5 / high", "gpt-6.2-astra / high"
+CL, AS = "example.claude-opus-5-5 / high", "gpt-6.2-astra / high"
 
 
 def test_results_table_task_by_model(tmp_path):
@@ -673,7 +673,7 @@ def test_gemini_usage_metadata_is_read_from_the_response_file():
     body = {"modelVersion": "gemini-4-carbon", "candidates": [{"finishReason": "STOP"}],
             "usageMetadata": {"promptTokenCount": 1000, "cachedContentTokenCount": 600, "candidatesTokenCount": 50,
                               "thoughtsTokenCount": 400, "trafficType": "ON_DEMAND"}}
-    tk = M.tokens_from_response(body, "gemini_vertex")
+    tk = M.tokens_from_response(body, "gemini")
     assert (tk["input_total"], tk["input_uncached"], tk["cache_read"], tk["cache_write"]) == (1000, 400, 600, 0)
     assert (tk["output"], tk["reasoning"]) == (450, 400)
 
@@ -725,10 +725,10 @@ def test_benchmark_models_have_verified_list_prices():
         assert e["cache_write"] == {"30m": 1.25 * e["input"], "12h": 2.5 * e["input"]}
         lc = e["long_context"]
         assert (lc["above_input_tokens"], lc["input"], lc["output"]) == (272000, 2 * e["input"], 1.5 * e["output"])
-    # a Gemini reply as Vertex returns it: priced, and the tier label is the priced one
+    # a Gemini reply: priced, and the tier label is the priced one
     body = {"usageMetadata": {"promptTokenCount": 100_000, "cachedContentTokenCount": 60_000, "candidatesTokenCount": 1_000,
                               "thoughtsTokenCount": 3_000, "trafficType": "ON_DEMAND"}}
-    tk = M.tokens_from_response(body, "gemini_vertex")
+    tk = M.tokens_from_response(body, "gemini")
     (neon,) = [x for x in p["entries"] if "gemini-4-neon" in x["models"]]
     usd, problem = M.price_call(tk, neon)
     assert problem == "" and sum(usd.values()) == pytest.approx(40_000 * 3 / 1e6 + 60_000 * 0.15 / 1e6 + 4_000 * 15 / 1e6)
