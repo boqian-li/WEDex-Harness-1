@@ -116,6 +116,12 @@ The harness validates the calls before it runs any of them, then runs them in or
 | `note`, `recall`, `posture_sheet` | Save a memo, bring back an earlier image or view a posture drawing. |
 | `done`, `give_up` | Declare the task done, or stop and explain why it cannot be completed. |
 
+### Hand posture library
+
+<img src="docs/media/postures.webp" width="100%" alt="The 18 hand postures of the posture library, closing and opening together. Open, Flat and Point are fixed. Side pinch, Pad pinch, Tip pinch, Lateral (key) grip, Tripod, Tip tripod, Quadpod, Tip quadpod and Palmar clamp take an opening in millimetres. Power, Spherical and Rim take a diameter in millimetres. Hook, Index hook and Two-finger hook take a closure.">
+
+`set_hand_shape` puts a hand in one of 18 preset postures and sets the posture's parameter: the opening in millimetres for the nine pinches and clamps, the object's diameter for the power, spherical and rim grasps, or the closure of a hook. Open, flat and point have no parameter. `close_hand` closes the hand along the same posture. At the start the model sees a [reference sheet](prompts/postures_v3.jpg) with every posture, and `posture_sheet` shows one posture in detail.
+
 ### Harness ablations
 
 The **full harness** gives the model preset hand postures, depth and calibrated camera views. The three ablations remove some of these capabilities, and all three were run on the 19 core tasks.
@@ -159,7 +165,7 @@ After a physical trial, review the saved frames, mark each rubric step and the f
 
 ## <img src="docs/media/fluent/speech-balloon.svg" width="30" height="24" alt="">Contact
 
-WEDex is led by [Boqian Li](https://boqian-li.github.io/). For questions about the harness or the WEDex benchmark, email [boqian.li@worldengine.ai](mailto:boqian.li@worldengine.ai) or [boqianlihuster@gmail.com](mailto:boqianlihuster@gmail.com), or message [@Boqian_Li_](https://x.com/Boqian_Li_) on X. Please report bugs and setup problems in [GitHub Issues](https://github.com/worldEngineDev/WEDex-Harness/issues).
+WEDex is led by [Boqian Li](https://boqian-li.github.io/). For questions about the harness or the WEDex benchmark, email [boqian.li@worldengine.ai](mailto:boqian.li@worldengine.ai) or [boqianlihuster@gmail.com](mailto:boqianlihuster@gmail.com). Please report bugs and setup problems in [GitHub Issues](https://github.com/worldEngineDev/WEDex-Harness/issues).
 
 **Business and model evaluation.** For business collaborations with WorldEngine, or to have your model evaluated on the WEDex tasks, email [contact@worldengine.ai](mailto:contact@worldengine.ai).
 
