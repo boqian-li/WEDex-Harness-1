@@ -5,6 +5,11 @@ description = "An agent harness that lets frontier models control a bimanual rob
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
+authors = [{ name = "WorldEngine Team" }]
+maintainers = [
+  { name = "Boqian Li", email = "boqian.li@worldengine.ai" },
+  { name = "Boqian Li", email = "boqianlihuster@gmail.com" },
+]
 dependencies = [
   "anthropic>=1.0",
   "openai>=2.0",
@@ -18,6 +23,8 @@ dependencies = [
 
 [project.urls]
 Blog = "https://worldengine.ai/wedex/"
+Repository = "https://github.com/worldEngineDev/WEDex-Harness"
+Issues = "https://github.com/worldEngineDev/WEDex-Harness/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "pytest-xdist>=3.8"]

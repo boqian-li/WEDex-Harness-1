@@ -2,13 +2,14 @@
 
 <a href="https://worldengine.ai/wedex/"><img src="docs/media/banner.webp" width="100%" alt="WEDex Harness, the harness behind WEDex. Frontier models control two five-fingered hands, on a real robot or in MuJoCo. 7 frontier models, 33 real-world tasks, 4,305 human-judged trials."></a>
 
-[Leaderboard](https://worldengine.ai/wedex/) · [Blog](https://worldengine.ai/wedex/analysis/) · [Technical report (coming soon)](#citation) · [Tasks](tasks/README.md) · [Documentation](#documentation)
+[Leaderboard](https://worldengine.ai/wedex/) · [Blog](https://worldengine.ai/wedex/analysis/) · [Technical report (coming soon)](#citation) · [Tasks](tasks/README.md) · [Documentation](#documentation) · [Contact](#contact)
 
 [![Leaderboard](https://img.shields.io/badge/Leaderboard-worldengine.ai%2Fwedex-1A5FB4)](https://worldengine.ai/wedex/)
 [![arXiv](https://img.shields.io/badge/arXiv-coming_soon-B31B1B?logo=arxiv&logoColor=white)](#citation)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![MuJoCo](https://img.shields.io/badge/Simulation-MuJoCo-2E7D6B)](#1-run-the-keyboard-demo)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6A655D)](LICENSE)
+[![Tests](https://img.shields.io/github/actions/workflow/status/worldEngineDev/WEDex-Harness/tests.yml?branch=main&label=Tests)](https://github.com/worldEngineDev/WEDex-Harness/actions/workflows/tests.yml)
 
 <a href="https://worldengine.ai/wedex/analysis/#demo"><img src="docs/media/demo.gif" width="100%" alt="Scenes from the short film on the real robot: unscrewing a light bulb, dropping coins into a bank, serving bread with tongs, clicking a pen one-handed, folding a towel, tying a knot and writing Hi on a whiteboard"></a>
 
@@ -156,20 +157,15 @@ After a physical trial, review the saved frames, mark each rubric step and the f
 | [Set up a physical robot](configs/hardware-example/README.md) | Station files, table and depth fitting, hand mounts and joint corrections |
 | [Keyboard recordings](examples/keyboard/README.md) | The three recorded runs and how to reproduce them |
 
+## <img src="docs/media/fluent/speech-balloon.svg" width="30" height="24" alt="">Contact
+
+WEDex is led by [Boqian Li](https://boqian-li.github.io/). For questions about the harness or the WEDex benchmark, email [boqian.li@worldengine.ai](mailto:boqian.li@worldengine.ai) or [boqianlihuster@gmail.com](mailto:boqianlihuster@gmail.com), or message [@Boqian_Li_](https://x.com/Boqian_Li_) on X. Please report bugs and setup problems in [GitHub Issues](https://github.com/worldEngineDev/WEDex-Harness/issues).
+
+**Business and model evaluation.** For business collaborations with WorldEngine, or to have your model evaluated on the WEDex tasks, email [contact@worldengine.ai](mailto:contact@worldengine.ai).
+
 ## <img src="docs/media/fluent/memo.svg" width="30" height="24" alt="">Citation
 
-If you use WEDex or this harness, please cite:
-
-```bibtex
-@misc{wedex2026,
-  title   = {{WEDex}: Can Frontier Models Control Two Dexterous Hands in the Real World?},
-  author  = {{WorldEngine Team}},
-  url     = {https://worldengine.ai/wedex/},
-  year    = {2026}
-}
-```
-
-We will replace this entry with the arXiv reference once the paper is public.
+The WEDex technical report will be posted on arXiv soon. Its BibTeX entry will appear here once it is public.
 
 ## <img src="docs/media/fluent/scroll.svg" width="30" height="24" alt="">License
 

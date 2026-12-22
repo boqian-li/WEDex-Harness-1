@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in the harness, the simulator or a setup step does not work.
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command and output
+      description: The command and the error or log output. Remove API keys and other secrets first.
+      render: shell
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Where it runs
+      options:
+        - MuJoCo
+        - Physical robot
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: commit
+    attributes:
+      label: Harness commit
+      description: The output of `git rev-parse --short HEAD`.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Python version, GPU, and the model and provider if they matter.
+      placeholder: Ubuntu 24.04, Python 3.11, GPT-6.3 Astra

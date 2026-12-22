@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: WEDex leaderboard and blog
+    url: https://worldengine.ai/wedex/
+    about: Results, task cards and trial videos.
+  - name: Email Boqian Li
+    url: https://github.com/worldEngineDev/WEDex-Harness#contact
+    about: Questions about the harness or the WEDex benchmark that you would rather not ask in public.
+  - name: Business and model evaluation
+    url: https://github.com/worldEngineDev/WEDex-Harness#contact
+    about: Email contact@worldengine.ai for business collaborations or to have your model evaluated on WEDex.
