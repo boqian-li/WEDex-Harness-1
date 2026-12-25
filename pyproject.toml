@@ -23,6 +23,7 @@ dependencies = [
 
 [project.urls]
 Blog = "https://worldengine.ai/wedex/"
+Paper = "https://arxiv.org/abs/2612.40532"
 Repository = "https://github.com/worldEngineDev/WEDex-Harness"
 Issues = "https://github.com/worldEngineDev/WEDex-Harness/issues"
 

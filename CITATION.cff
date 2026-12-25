@@ -1,0 +1,71 @@
+cff-version: 1.2.0
+message: "If you use WEDex or this harness, please cite the technical report below."
+title: "WEDex Harness"
+abstract: "Agent harness that lets frontier models control a bimanual robot with five-fingered hands, on real hardware or in MuJoCo. The harness behind the WEDex benchmark."
+type: software
+authors:
+  - name: "WorldEngine AI Inc."
+    website: "https://worldengine.ai/"
+  - given-names: Boqian
+    family-names: Li
+    website: "https://boqian-li.github.io/"
+  - given-names: Changhao
+    family-names: Song
+    website: "https://github.com/ChanghaoSong"
+  - given-names: Jieyu
+    family-names: Zhao
+    website: "https://jieyuz.net/"
+  - given-names: Haonan
+    family-names: Chang
+    website: "https://changhaonan.github.io/"
+  - given-names: Jiawei
+    family-names: Yang
+    website: "https://jiawei-yang.github.io"
+  - given-names: Di
+    family-names: Huang
+  - given-names: Yue
+    family-names: Wang
+    website: "https://yuewang.xyz/"
+license: MIT
+repository-code: "https://github.com/worldEngineDev/WEDex-Harness"
+url: "https://worldengine.ai/wedex/"
+keywords:
+  - robotics
+  - dexterous manipulation
+  - bimanual manipulation
+  - LLM agents
+  - benchmark
+preferred-citation:
+  type: article
+  title: "WEDex: Can Frontier Models Control Two Dexterous Hands in the Real World?"
+  authors:
+    - name: "WorldEngine AI Inc."
+      website: "https://worldengine.ai/"
+    - given-names: Boqian
+      family-names: Li
+      website: "https://boqian-li.github.io/"
+    - given-names: Changhao
+      family-names: Song
+      website: "https://github.com/ChanghaoSong"
+    - given-names: Jieyu
+      family-names: Zhao
+      website: "https://jieyuz.net/"
+    - given-names: Haonan
+      family-names: Chang
+      website: "https://changhaonan.github.io/"
+    - given-names: Jiawei
+      family-names: Yang
+      website: "https://jiawei-yang.github.io"
+    - given-names: Di
+      family-names: Huang
+    - given-names: Yue
+      family-names: Wang
+      website: "https://yuewang.xyz/"
+  journal: "arXiv preprint"
+  year: 2026
+  doi: "10.48550/arXiv.2612.40532"
+  url: "https://arxiv.org/abs/2612.40532"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.40532"
+      description: "arXiv identifier"
