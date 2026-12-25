@@ -165,7 +165,7 @@ After a physical trial, review the saved frames, mark each rubric step and the f
 
 ## <img src="docs/media/fluent/speech-balloon.svg" width="30" height="24" alt="">Contact
 
-[Boqian Li](https://boqian-li.github.io/) leads [WEDex](https://worldengine.ai/wedex/), from the benchmark design and the real-robot experiments to this harness, the [technical report](https://arxiv.org/abs/2612.40532) and the [blog](https://worldengine.ai/wedex/analysis/). For questions about the harness or the benchmark, email [boqian.li@worldengine.ai](mailto:boqian.li@worldengine.ai) or [boqianlihuster@gmail.com](mailto:boqianlihuster@gmail.com). Please report bugs and setup problems in [GitHub Issues](https://github.com/worldEngineDev/WEDex-Harness/issues).
+[Boqian Li](https://boqian-li.github.io/) leads [WEDex](https://worldengine.ai/wedex/) at WorldEngine, covering the benchmark design, the real-robot experiments, this harness, the [technical report](https://arxiv.org/abs/2612.40532) and the [blog](https://worldengine.ai/wedex/analysis/). For questions about any of these, email [boqian.li@worldengine.ai](mailto:boqian.li@worldengine.ai) or [boqianlihuster@gmail.com](mailto:boqianlihuster@gmail.com). Please report bugs and setup problems in [GitHub Issues](https://github.com/worldEngineDev/WEDex-Harness/issues).
 
 **Business and model evaluation.** For business collaborations with WorldEngine, or to have your model evaluated on the WEDex tasks, email [contact@worldengine.ai](mailto:contact@worldengine.ai).
 
